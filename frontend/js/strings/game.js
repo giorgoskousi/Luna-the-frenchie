@@ -2,7 +2,7 @@ import { addStrings } from "/js/i18n.js";
 
 addStrings({
   "game.title": ["Τρέξε, Luna!", "Run, Luna!"],
-  "game.close": ["Κλείσιμο", "Close"],
+  "game.close": ["✕ Κλείσιμο", "✕ Close"],
   "game.area": ["Παιχνίδι", "Game"],
   "game.score": ["Σκορ", "Score"],
   "game.record": ["Ρεκόρ", "Best"],

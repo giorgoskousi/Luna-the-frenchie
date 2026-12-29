@@ -74,6 +74,8 @@
 - **Κουμπιά αφής στα παιχνίδια:** σε οθόνες αφής, το «Τρέξε, Luna!» έχει ένα μεγάλο κουμπί «Άλμα» και το Space
   Invaders αριστερά, δεξιά και «Βολή». Με πατημένη τη «Βολή» πυροβολεί συνεχώς. Σε οριζόντια θέση τα κουμπιά
   μπαίνουν δεξιά και αριστερά από το παιχνίδι.
+- **Παιχνίδια σε πλήρη οθόνη:** σε κινητά και tablets το παιχνίδι γεμίζει την οθόνη, με το σκορ και το κουμπί
+  «✕ Κλείσιμο» πάνω και χωρίς κύλιση όσο παίζεις. Το Top 10 είναι από κάτω, ανάμεσα στα παιχνίδια.
 - **Κινητά και tablets:** ξεχωριστή διάταξη για κάθετη και οριζόντια θέση, με χώρο για το notch.
 - **Προσβασιμότητα και κινητά:** προσαρμοζόμενη διάταξη, χειρισμός με πληκτρολόγιο, και χωρίς
   animation γραφής όταν η συσκευή ζητάει μειωμένη κίνηση.
@@ -174,7 +176,7 @@ frontend/
   bookings.html       Ραντεβού
   admin.html          Σελίδα διαχειριστή
   privacy.html        Πολιτική απορρήτου και διαγραφή λογαριασμού
-  css/                theme (χρώματα), style, game, lang, account, pages, booking, service-icons, date-field, admin, weather, chat, calculator, email, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive, footer
+  css/                theme (χρώματα), style, game, lang, account, pages, booking, service-icons, date-field, admin, weather, chat, calculator, email, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive, footer, game-fullscreen
   js/
     main.js           Διάλογοι της Luna και κουμπιά
     i18n.js           Αλλαγή γλώσσας

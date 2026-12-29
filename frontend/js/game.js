@@ -248,6 +248,9 @@ function start() {
   game.reset();
   running = true;
   panel.hidden = true;
+  // While playing, a full-screen dialog must not scroll (game-fullscreen.css).
+  dialog.classList.add("is-playing");
+  dialog.scrollTop = 0;
   stage.focus({ preventScroll: true });
   lastTime = performance.now();
   unspentTime = 0;
@@ -256,6 +259,7 @@ function start() {
 
 function stop() {
   running = false;
+  dialog.classList.remove("is-playing");
   cancelAnimationFrame(frameRequest);
 }
 

@@ -11,7 +11,7 @@ const FILES = [
   ...[
     "theme", "style", "game", "lang", "account", "pages", "booking", "service-icons", "date-field",
     "email", "weather", "chat", "calculator", "breathing", "tour", "pet", "space-theme",
-    "touch-controls", "frogger", "game-picker", "responsive", "footer",
+    "touch-controls", "frogger", "game-picker", "responsive", "footer", "game-fullscreen",
   ].map((name) => `/css/${name}.css`),
   ...[
     "theme-init", "theme", "pwa", "i18n", "api", "account", "main", "weather", "chat", "facts",

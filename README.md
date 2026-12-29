@@ -70,6 +70,8 @@ retro game style. The back end is Python (FastAPI); the front end is plain HTML,
   accounts, bookings, scores, weather and chat need the server.
 - **Touch buttons in the games:** on touch screens, "Run, Luna!" shows a big Jump button, and Space Invaders shows
   left, right and Fire. Hold Fire to keep shooting. In landscape the buttons sit on both sides of the game.
+- **Full-screen games:** on phones and tablets the game fills the screen, with the score and a "✕ Close" button on
+  top and no scrolling while playing. The Top 10 is below, between games.
 - **Phones and tablets:** separate layouts for portrait and landscape, and room for notches.
 - **Accessibility and mobile:** responsive layout, keyboard support, and no typing animation when
   the device asks for reduced motion.
@@ -170,7 +172,7 @@ frontend/
   bookings.html       Appointments
   admin.html          Administrator page
   privacy.html        Privacy policy and account deletion
-  css/                theme (colours), style, game, lang, account, pages, booking, service-icons, date-field, admin, weather, chat, calculator, email, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive, footer
+  css/                theme (colours), style, game, lang, account, pages, booking, service-icons, date-field, admin, weather, chat, calculator, email, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive, footer, game-fullscreen
   js/
     main.js           Luna's dialogue and choice buttons
     i18n.js           Language switching

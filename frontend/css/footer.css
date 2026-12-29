@@ -60,6 +60,11 @@
   margin-bottom: 8px;
 }
 
+.contact-email {
+  color: inherit;
+  overflow-wrap: anywhere; /* long for a narrow phone */
+}
+
 #delete {
   scroll-margin-top: 16px;
 }

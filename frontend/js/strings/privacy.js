@@ -34,4 +34,6 @@ addStrings({
   "privacy.browser.text": ["Ένα μόνο cookie σε κρατάει συνδεδεμένο για 7 ημέρες. Ο browser θυμάται επίσης τη γλώσσα, το θέμα και ποιες ιστορίες σου έχει πει η Luna, και κρατάει αντίγραφο του site για να ανοίγει χωρίς σύνδεση.", "A single cookie keeps you logged in for 7 days. Your browser also remembers the language, the theme and which facts Luna has told you, and keeps a copy of the site so it opens offline."],
   "privacy.rights": ["Πόσο τα κρατάμε και τα δικαιώματά σου", "How long, and your rights"],
   "privacy.rights.text": ["Τα κρατάμε όσο υπάρχει ο λογαριασμός σου. Μπορείς να τον διαγράψεις εδώ όποτε θέλεις: σβήνονται οριστικά ο λογαριασμός, τα ραντεβού, ο σκύλος και τα σκορ με το όνομά σου. Έχεις επίσης δικαίωμα να ζητήσεις τα δεδομένα σου ή τη διόρθωσή τους, και να απευθυνθείς στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα.", "We keep them for as long as your account exists. You can delete it here at any time: the account, appointments, saved dog and the scores under your name are erased for good. You may also ask for your data or for a correction, and complain to your data protection authority."],
+  "privacy.contact": ["Επικοινωνία", "Contact"],
+  "privacy.contact.text": ["Για ερωτήσεις ή αιτήματα σχετικά με τα δεδομένα σου, γράψε μας στο:", "For questions or requests about your data, write to us at:"],
 });

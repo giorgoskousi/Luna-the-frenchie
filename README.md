@@ -318,8 +318,8 @@ The database file `backend/portfolio.db` is created on first run and is not comm
 - The topic restriction is an instruction to the AI: it can sometimes be talked round, and answers can be wrong.
 - The weather panel shows the "Powered by WeatherAPI.com" link; check the plan's
   [terms and limits](https://www.weatherapi.com/terms.aspx) for your use. The endpoint has no rate limit of its own.
-- The privacy policy (`frontend/privacy.html`) names no contact address. Add one, and keep the text true when
-  the site starts keeping something new. It is not legal advice.
+- The privacy policy (`frontend/privacy.html`) gives `lunathefrenchiebull@gmail.com` as the contact address. Keep the text
+  true when the site starts keeping something new. It is not legal advice.
 - Scores are calculated in the browser, so a technical user can submit a fake one.
 - There is no filter for offensive names, and no password reset.
 - Logging out clears the cookie, but a copied token stays valid until it expires.

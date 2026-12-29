@@ -152,6 +152,7 @@ backend/
   reminders.py        Reminders: table, rules, API, .ics file
   notifications.py    Web Push, email (Resend) and the hourly check
   generate_vapid.py   Creates the notification keys
+  drop_bookings.py    Migration: removes the table of the old appointments
   analytics.py        Admin statistics
   admin.py            Admin router
   weather.py          Weather router (calls WeatherAPI.com)
@@ -331,7 +332,7 @@ The database file `backend/portfolio.db` is created on first run and is not comm
 ## Before publishing
 
 - Reminder emails need a domain verified in Resend (`EMAIL_FROM`). The title and note pass through Resend.
-  The `bookings` table of the old appointments stays in older databases until you drop it.
+  An older database loses its `bookings` table, with the old appointments, when the server starts.
 - Change the admin password and serve the site over HTTPS.
 - There is no limit on login attempts, sign-ups, score submissions or weather requests.
 - Chat questions are sent to Google. On the free tier Google may use them to improve its products

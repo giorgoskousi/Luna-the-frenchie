@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, HTTPException, Response
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, inspect, select, text
+from sqlalchemy import delete, select
 
 from .calculator import DogProfile
 from .chat import forget_user as forget_chat
@@ -30,9 +30,6 @@ def delete_account(data: Confirmation, user: CurrentUser, db: Db, response: Resp
 
     db.execute(delete(Reminder).where(Reminder.user_id == user.id))
     forget_notifications(db, user.id)
-    # Appointments made before the calendar replaced them may still be in an older database.
-    if inspect(db.connection()).has_table("bookings"):
-        db.execute(text("DELETE FROM bookings WHERE user_id = :id"), {"id": user.id})
     db.execute(delete(DogProfile).where(DogProfile.user_id == user.id))
     # Leaderboards hold only the name. Compared here: SQLite cannot lower-case Greek.
     for table in (Score, SpaceScore, FroggerScore):

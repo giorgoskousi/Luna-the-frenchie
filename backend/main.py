@@ -8,11 +8,13 @@ from fastapi.staticfiles import StaticFiles
 from . import account, admin, analytics, auth, calculator, chat, frogger_scores, notifications, reminders, scores, space_scores, weather
 from .cors import add_cors
 from .database import Base, SessionLocal, engine
+from .drop_bookings import drop_bookings
 from .users import ensure_admin
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 
 Base.metadata.create_all(engine)
+drop_bookings(engine)
 with SessionLocal() as session:
     ensure_admin(session)
 

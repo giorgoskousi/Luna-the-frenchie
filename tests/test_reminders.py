@@ -3,8 +3,10 @@
 from datetime import datetime
 
 import pytest
+from sqlalchemy import create_engine, inspect, text
 
 from backend import notifications, reminders
+from backend.drop_bookings import drop_bookings
 from backend.generate_vapid import vapid_keys
 
 CRON = {"Authorization": "Bearer test-cron_secret"}
@@ -151,3 +153,12 @@ def test_generated_keys_work_with_the_push_library():
     assert len(public) == 87 and len(private) == 43
     headers = Vapid.from_string(private).sign({"sub": "mailto:a@example.com", "aud": "https://fcm.googleapis.com"})
     assert public in headers["Authorization"]
+
+
+def test_the_old_appointments_table_is_dropped():
+    engine = create_engine("sqlite://")
+    with engine.begin() as connection:
+        connection.execute(text("CREATE TABLE bookings (id INTEGER)"))
+    drop_bookings(engine)
+    drop_bookings(engine)  # every later start
+    assert not inspect(engine).has_table("bookings")

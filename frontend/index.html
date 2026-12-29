@@ -31,9 +31,11 @@
   <link rel="stylesheet" href="/css/frogger.css">
   <link rel="stylesheet" href="/css/game-picker.css">
   <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/css/footer.css">
   <script type="module" src="/js/main.js"></script>
   <script type="module" src="/js/theme.js"></script>
   <script type="module" src="/js/pwa.js"></script>
+  <script type="module" src="/js/footer.js"></script>
 </head>
 <body>
   <main class="scene">
@@ -140,9 +142,14 @@
           <button type="button" data-city data-i18n="weather.thessaloniki">Θεσσαλονίκη</button>
           <button type="button" data-city data-i18n="weather.london">Λονδίνο</button>
         </div>
-        <p class="weather-credit"><a href="https://open-meteo.com/" target="_blank" rel="noopener" data-i18n="weather.credit">Δεδομένα καιρού: Open-Meteo.com</a></p>
+        <p class="weather-credit"><a href="https://www.weatherapi.com/" target="_blank" rel="noopener" data-i18n="weather.credit">Powered by WeatherAPI.com</a></p>
       </div>
     </div>
+
+    <footer class="site-footer" data-i18n-aria-label="footer.label" aria-label="Σύνδεσμοι σελίδας">
+      <a href="/privacy.html" data-i18n="footer.privacy">Πολιτική Απορρήτου</a>
+      <a href="/privacy.html#delete" id="footer-delete" data-i18n="footer.delete" hidden>Διαγραφή Λογαριασμού</a>
+    </footer>
   </main>
 
   <dialog class="game-picker" id="game-picker" aria-labelledby="picker-title">

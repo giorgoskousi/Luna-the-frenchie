@@ -38,6 +38,8 @@ TIMEZONE = ZoneInfo(setting("TIMEZONE") or "Europe/Athens")
 # Without a key the "Ask Luna" chat is off; the rest of the site works.
 GEMINI_API_KEY = setting("GEMINI_API_KEY")
 GEMINI_MODEL = setting("GEMINI_MODEL") or "gemini-3.5-flash-lite"
+# Without a key the weather panel answers that it is unavailable.
+WEATHER_API_KEY = setting("WEATHER_API_KEY")
 # Without a key, bookings work and the page only previews the confirmation email.
 RESEND_API_KEY = setting("RESEND_API_KEY")
 EMAIL_FROM = setting("EMAIL_FROM") or "Luna <onboarding@resend.dev>"

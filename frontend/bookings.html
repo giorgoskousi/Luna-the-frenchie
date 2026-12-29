@@ -25,11 +25,13 @@
   <link rel="stylesheet" href="/css/email.css">
   <link rel="stylesheet" href="/css/space-theme.css">
   <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/css/footer.css">
   <script type="module" src="/js/service-icons.js"></script>
   <script type="module" src="/js/date-field.js"></script>
   <script type="module" src="/js/bookings.js"></script>
   <script type="module" src="/js/theme.js"></script>
   <script type="module" src="/js/pwa.js"></script>
+  <script type="module" src="/js/footer.js"></script>
 </head>
 <body>
   <main class="page">
@@ -113,6 +115,11 @@
         <p id="my-empty" data-i18n="booking.none" hidden>Δεν έχεις ραντεβού ακόμα.</p>
         <ul class="my-bookings" id="my-bookings"></ul>
     </section>
+
+    <footer class="site-footer" data-i18n-aria-label="footer.label" aria-label="Σύνδεσμοι σελίδας">
+      <a href="/privacy.html" data-i18n="footer.privacy">Πολιτική Απορρήτου</a>
+      <a href="/privacy.html#delete" id="footer-delete" data-i18n="footer.delete" hidden>Διαγραφή Λογαριασμού</a>
+    </footer>
   </main>
 </body>
 </html>

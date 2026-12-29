@@ -237,3 +237,11 @@ def confirmation_status(email_id: str, user: CurrentUser):
     if owner != user.id:
         raise HTTPException(404, "not_found")
     return result
+
+
+def forget_user(user_id: int) -> None:
+    """For a deleted account: drops the emails kept in memory, which hold the username."""
+    with _lock:
+        for email_id in [key for key, (owner, _) in _results.items() if owner == user_id]:
+            del _results[email_id]
+        _sent.pop(user_id, None)

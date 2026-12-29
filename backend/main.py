@@ -5,7 +5,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import admin, analytics, auth, bookings, calculator, chat, email_service, frogger_scores, scores, space_scores, weather
+from . import account, admin, analytics, auth, bookings, calculator, chat, email_service, frogger_scores, scores, space_scores, weather
+from .cors import add_cors
 from .database import Base, SessionLocal, engine
 from .seed import seed_bookings
 from .users import ensure_admin
@@ -18,6 +19,7 @@ with SessionLocal() as session:
     seed_bookings(session)
 
 app = FastAPI(title="Portfolio")
+add_cors(app)
 
 
 @app.exception_handler(RequestValidationError)
@@ -54,6 +56,7 @@ app.include_router(calculator.router)
 app.include_router(email_service.router)
 app.include_router(space_scores.router)
 app.include_router(frogger_scores.router)
+app.include_router(account.router)
 
 # Keep this mount last: "/" matches every path, so API routes must be declared above it.
 app.mount("/", FrontendFiles(directory=FRONTEND_DIR, html=True), name="frontend")

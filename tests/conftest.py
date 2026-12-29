@@ -30,7 +30,6 @@ def clean_slate(monkeypatch):
     with SessionLocal() as session:
         ensure_admin(session)
     chat._recent.clear()
-    weather.find_place.cache_clear()
     weather._forecasts.clear()
 
     # The developer's own keys in .env must never be used by a test.
@@ -42,6 +41,7 @@ def clean_slate(monkeypatch):
     monkeypatch.setattr(email_service, "RESEND_API_KEY", None)
     monkeypatch.setattr(email_service, "urlopen", no_network)
     monkeypatch.setattr(weather, "urlopen", no_network)
+    monkeypatch.setattr(weather, "WEATHER_API_KEY", "test-key")
 
 
 @pytest.fixture

@@ -171,3 +171,8 @@ def ask_luna(entry: Question, request: Request, user: OptionalUser):
     if len(answer) > ANSWER_MAX:
         answer = answer[:ANSWER_MAX].rsplit(" ", 1)[0] + "..."
     return {"answer": answer}
+
+
+def forget_user(user_id: int) -> None:
+    """For a deleted account."""
+    _recent.pop(f"user:{user_id}", None)

@@ -50,6 +50,7 @@ export function initWeather(say) {
           city: weather.city[lang],
           country: weather.country[lang],
           temperature: Math.round(weather.temperature),
+          sky: weather.description[lang].toLocaleLowerCase(lang),
         };
       });
     } catch (error) {

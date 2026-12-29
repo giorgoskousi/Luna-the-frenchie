@@ -1,5 +1,6 @@
 """The users table, password hashing and the JWT session cookie."""
 
+import hashlib
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
@@ -79,9 +80,14 @@ def ensure_admin(db: Session) -> None:
     db.commit()
 
 
+def account_mark(user: User) -> str:
+    """Differs for every account (the hash is salted), and changes with the password."""
+    return hashlib.sha256(user.password_hash.encode()).hexdigest()[:16]
+
+
 def start_session(response: Response, request: Request, user: User) -> None:
     token = jwt.encode(
-        {"sub": str(user.id), "exp": datetime.now(timezone.utc) + SESSION},
+        {"sub": str(user.id), "acc": account_mark(user), "exp": datetime.now(timezone.utc) + SESSION},
         SECRET_KEY,
         algorithm="HS256",
     )
@@ -105,9 +111,10 @@ def optional_user(
         return None
     try:
         claims = jwt.decode(
-            token, SECRET_KEY, algorithms=["HS256"], options={"require": ["sub", "exp"]}
+            token, SECRET_KEY, algorithms=["HS256"], options={"require": ["sub", "acc", "exp"]}
         )
-        return db.get(User, int(claims["sub"]))
+        user = db.get(User, int(claims["sub"]))
+        return user if user and claims["acc"] == account_mark(user) else None
     except (jwt.InvalidTokenError, ValueError):
         return None
 

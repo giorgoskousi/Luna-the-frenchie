@@ -1,0 +1,65 @@
+/* The privacy links at the bottom of every page, and the privacy page's lists.
+   Loaded after responsive.css. */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.site-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+}
+
+.site-footer a[hidden] {
+  display: none;
+}
+
+.site-footer a:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* On the home page it lies on the grass, at the very bottom of the scene. */
+.scene > .site-footer {
+  position: absolute;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  left: 8px;
+}
+
+.scene {
+  padding-bottom: calc(max(56px, 9vh) + env(safe-area-inset-bottom, 0px));
+}
+
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
+  .scene {
+    padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+.page > .site-footer {
+  margin-top: 24px;
+}
+
+.panel ul {
+  margin: 0 0 18px;
+  padding-left: 18px;
+}
+
+.panel li {
+  margin-bottom: 8px;
+}
+
+#delete {
+  scroll-margin-top: 16px;
+}

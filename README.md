@@ -28,8 +28,11 @@ retro game style. The back end is Python (FastAPI); the front end is plain HTML,
   her birthday, 14 August 2023.
   It uses Google Gemini and needs a `GEMINI_API_KEY`.
 - **"How's the weather?":** type a city (Athens by default) or pick Athens, Thessaloniki or London.
-  Luna answers with the real temperature and conditions, and suggests a walk or staying in.
-  The data comes from [Open-Meteo](https://open-meteo.com/); no API key is needed.
+  Luna answers with the real temperature and sky, in Greek or English, and suggests a walk or staying in.
+  The data comes from [WeatherAPI.com](https://www.weatherapi.com/) and needs a `WEATHER_API_KEY`.
+- **Privacy and account deletion:** every page links to a Greek and English privacy policy. Logged-in users can
+  delete their account there, after typing their password. It erases the account, appointments, saved dog and
+  the scores under that name, for good. The administrator's account cannot be deleted this way.
 - **Accounts:** sign up and log in. Passwords are hashed with Argon2; the session is a JWT in an
   `HttpOnly`, `SameSite=Strict` cookie that lasts 7 days.
 - **Book Luna's Appointment:** logged-in users pick Vet, Grooming, Dog Training or Pet Daycare, a date
@@ -149,7 +152,10 @@ backend/
   email_service.py    Confirmation emails (Resend)
   analytics.py        Admin statistics and CSV export
   admin.py            Admin router
-  weather.py          Weather router (calls Open-Meteo)
+  weather.py          Weather router (calls WeatherAPI.com)
+  weather_places.py   Greek names of places
+  account.py          Account deletion router
+  cors.py             Allowed origins
   chat.py             AI chat router (Gemini), system prompt and rate limit
   calculator.py       Food calculator router and the saved dogs table
   requirements.txt    Python dependencies
@@ -163,7 +169,8 @@ frontend/
   login.html          Log in / sign up
   bookings.html       Appointments
   admin.html          Administrator page
-  css/                theme (colours), style, game, lang, account, pages, booking, service-icons, date-field, admin, weather, chat, calculator, email, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive
+  privacy.html        Privacy policy and account deletion
+  css/                theme (colours), style, game, lang, account, pages, booking, service-icons, date-field, admin, weather, chat, calculator, email, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive, footer
   js/
     main.js           Luna's dialogue and choice buttons
     i18n.js           Language switching
@@ -175,6 +182,8 @@ frontend/
     service-icons.js  Animated SVG icons of the services
     date-field.js     Date input shown as dd-mm-yyyy
     dates.js          Date formatting
+    footer.js         The links at the bottom of the pages
+    privacy.js        The account deletion form
     game.js           The game
     treats.js         What Luna collects in "Run, Luna!" and the points that pop up
     touch-controls.js The games' on-screen buttons
@@ -193,7 +202,7 @@ frontend/
     chat.js           Question panel and Luna's AI answers
     calculator.js     Food calculator panel and saved dog
     email-confirmation.js  Email field and confirmation card
-    strings/          Texts in both languages (home, game, account, booking, admin, weather, chat, calculator, email, theme, space-invaders, facts, analytics, tour, pet, touch-controls, frogger, game-picker)
+    strings/          Texts in both languages (home, game, account, booking, admin, weather, chat, calculator, email, theme, space-invaders, facts, analytics, tour, pet, touch-controls, frogger, game-picker, privacy)
   assets/             Images and the Press Start 2P font (licence in fonts/OFL.txt)
 originals/            Original PNG artwork (not served)
 space-dog-*.png       Original helmet artwork (copies in frontend/assets/images/)
@@ -218,6 +227,7 @@ Settings are read from environment variables or a `.env` file (see `.env.example
 | `TIMEZONE` | Business time zone, `Europe/Athens` by default |
 | `SEED_DEMO` | `0` disables the demo appointments |
 | `DATABASE_URL` | Another database, such as PostgreSQL on Neon: `postgresql://...` (environment variable only) |
+| `WEATHER_API_KEY` | [WeatherAPI.com key](https://www.weatherapi.com/my/) for the weather panel. Without it the weather is off. |
 | `GEMINI_API_KEY` | [Google Gemini key](https://aistudio.google.com/apikey) for the AI chat. Without it the chat is off. |
 | `GEMINI_MODEL` | Gemini model, `gemini-3.5-flash-lite` by default |
 | `RESEND_API_KEY` | [Resend key](https://resend.com/api-keys) for confirmation emails. Without it they are only previewed. |
@@ -256,9 +266,10 @@ Dry food assumes 350 kcal per 100 g (rounded to 5 g). Water is 1 ml per kcal, in
 | `POST` | `/api/auth/register`, `/api/auth/login` | anyone | `{"username", "password"}` |
 | `POST` | `/api/auth/logout` | anyone | Clear the session |
 | `GET` | `/api/auth/me` | anyone | Current user, or `null` |
+| `POST` | `/api/account/delete` | user | `{"password"}`, erases own account and its data |
 | `GET` | `/api/scores` | anyone | The top 10 scores |
 | `POST` | `/api/scores` | anyone | `{"score"}`, plus `"name"` for guests |
-| `GET` | `/api/weather?city=` | anyone | Temperature, condition and place names in both languages |
+| `GET` | `/api/weather?city=` | anyone | Temperature, condition, and place names and sky in both languages |
 | `POST` | `/api/chat` | anyone | `{"question"}` (2-300 characters), returns `{"answer"}` |
 | `POST` | `/api/calculator` | anyone | `{"weight", "age", "activity"}`, returns calories, food and water |
 | `GET`, `PUT` | `/api/calculator/profile` | user | Read or save own dog: `{"name", "weight", "age", "activity"}` |
@@ -279,8 +290,12 @@ Names are 3-12 characters (letters, digits, spaces and `. _ -`), passwords 8-128
 numbers from 1 to 50,000. Guests cannot use the name of a registered user.
 
 The weather endpoint answers `404 city_not_found` for an unknown city, `422` for a name shorter than 2 or
-longer than 60 characters, and `503 weather_unavailable` when Open-Meteo cannot be reached. The server
-needs internet access for it. A city's weather is reused for 15 minutes without asking again.
+longer than 60 characters, and `503 weather_unavailable` without a key or when WeatherAPI.com cannot be reached.
+A city's weather is reused for 15 minutes without asking again. WeatherAPI.com only understands Latin letters,
+so `backend/weather_places.py` translates well-known Greek names and spells the others in Latin letters.
+
+Browsers may call the API from `https://naughtyluna.com`, `https://www.naughtyluna.com` and
+`http://127.0.0.1:8000` only (`backend/cors.py`; change the list there for another domain).
 
 The chat allows 5 questions a minute for each IP address and each account (`429 rate_limited`, with
 `Retry-After`). It also answers `429 quota_exceeded` when the key's Google quota is used up,
@@ -301,8 +316,10 @@ The database file `backend/portfolio.db` is created on first run and is not comm
 - The chat has no daily total, so many addresses together can still use up the key's quota. Behind a
   reverse proxy, configure uvicorn to pass on the visitor's IP, or everyone shares one limit.
 - The topic restriction is an instruction to the AI: it can sometimes be talked round, and answers can be wrong.
-- Open-Meteo's free API is for non-commercial use and asks for attribution (the link in the weather panel).
-  See [its terms](https://open-meteo.com/en/terms) before any commercial use.
+- The weather panel shows the "Powered by WeatherAPI.com" link; check the plan's
+  [terms and limits](https://www.weatherapi.com/terms.aspx) for your use. The endpoint has no rate limit of its own.
+- The privacy policy (`frontend/privacy.html`) names no contact address. Add one, and keep the text true when
+  the site starts keeping something new. It is not legal advice.
 - Scores are calculated in the browser, so a technical user can submit a fake one.
 - There is no filter for offensive names, and no password reset.
 - Logging out clears the cookie, but a copied token stays valid until it expires.

@@ -29,9 +29,13 @@
   ζώα τις αρνείται ευγενικά.
   Μιλάει και για τον εαυτό της (εμφάνιση, σπίτι, μπαμπά και αγαπημένα)· η ηλικία της υπολογίζεται από
   τα γενέθλιά της, 14 Αυγούστου 2023. Χρησιμοποιεί το Google Gemini και θέλει `GEMINI_API_KEY`.
-- **«Τι καιρό κάνει;»:** γράφεις μια πόλη (προεπιλογή η Αθήνα) ή διαλέγεις Αθήνα, Θεσσαλονίκη ή Λονδίνο.
-  Η Luna απαντάει με την πραγματική θερμοκρασία και τις συνθήκες, και προτείνει βόλτα ή να μείνετε μέσα.
-  Τα δεδομένα έρχονται από το [Open-Meteo](https://open-meteo.com/), χωρίς API key.
+- **«Τι καιρό κάνει;»:** γράφεις πόλη (προεπιλογή η Αθήνα) ή διαλέγεις Αθήνα, Θεσσαλονίκη ή Λονδίνο.
+  Η Luna απαντάει με την πραγματική θερμοκρασία και τον ουρανό, στα ελληνικά ή αγγλικά, και προτείνει βόλτα ή
+  μέσα. Τα δεδομένα είναι από το [WeatherAPI.com](https://www.weatherapi.com/) και θέλουν `WEATHER_API_KEY`.
+- **Απόρρητο και διαγραφή λογαριασμού:** κάθε σελίδα έχει σύνδεσμο προς την πολιτική απορρήτου, στα ελληνικά και
+  αγγλικά. Ο συνδεδεμένος χρήστης διαγράφει εκεί τον λογαριασμό του, αφού γράψει τον κωδικό του. Σβήνονται
+  οριστικά ο λογαριασμός, τα ραντεβού, ο σκύλος και τα σκορ με το όνομά του. Ο λογαριασμός διαχειριστή δεν
+  διαγράφεται έτσι.
 - **Λογαριασμοί:** εγγραφή και σύνδεση. Οι κωδικοί αποθηκεύονται με hashing Argon2 και η σύνδεση είναι
   ένα JWT σε `HttpOnly`, `SameSite=Strict` cookie που ισχύει 7 ημέρες.
 - **Κλείσε ραντεβού της Luna:** ο συνδεδεμένος χρήστης διαλέγει Κτηνίατρο, Καλλωπισμό / Μπάνιο,
@@ -152,7 +156,10 @@ backend/
   email_service.py    Email επιβεβαίωσης (Resend)
   analytics.py        Στατιστικά διαχειριστή και εξαγωγή CSV
   admin.py            Router διαχειριστή
-  weather.py          Router καιρού (καλεί το Open-Meteo)
+  weather.py          Router καιρού (καλεί το WeatherAPI.com)
+  weather_places.py   Ελληνικά ονόματα τόπων
+  account.py          Router διαγραφής λογαριασμού
+  cors.py             Επιτρεπόμενες προελεύσεις
   chat.py             Router του AI chat (Gemini), system prompt και όριο ερωτήσεων
   calculator.py       Router του υπολογιστή τροφής και πίνακας αποθηκευμένων σκύλων
   requirements.txt    Βιβλιοθήκες Python
@@ -166,7 +173,8 @@ frontend/
   login.html          Σύνδεση / εγγραφή
   bookings.html       Ραντεβού
   admin.html          Σελίδα διαχειριστή
-  css/                theme (χρώματα), style, game, lang, account, pages, booking, service-icons, date-field, admin, weather, chat, calculator, email, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive
+  privacy.html        Πολιτική απορρήτου και διαγραφή λογαριασμού
+  css/                theme (χρώματα), style, game, lang, account, pages, booking, service-icons, date-field, admin, weather, chat, calculator, email, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive, footer
   js/
     main.js           Διάλογοι της Luna και κουμπιά
     i18n.js           Αλλαγή γλώσσας
@@ -178,6 +186,8 @@ frontend/
     service-icons.js  Κινούμενα SVG εικονίδια των υπηρεσιών
     date-field.js     Πεδίο ημερομηνίας σε μορφή dd-mm-yyyy
     dates.js          Μορφή ημερομηνιών
+    footer.js         Οι σύνδεσμοι στο κάτω μέρος των σελίδων
+    privacy.js        Η φόρμα διαγραφής λογαριασμού
     game.js           Το παιχνίδι
     treats.js         Όσα μαζεύει η Luna στο «Τρέξε, Luna!» και οι πόντοι που εμφανίζονται
     touch-controls.js Τα κουμπιά αφής των παιχνιδιών
@@ -196,7 +206,7 @@ frontend/
     chat.js           Πεδίο ερώτησης και AI απαντήσεις της Luna
     calculator.js     Υπολογιστής τροφής και αποθηκευμένος σκύλος
     email-confirmation.js  Πεδίο email και κάρτα επιβεβαίωσης
-    strings/          Κείμενα και στις δύο γλώσσες (home, game, account, booking, admin, weather, chat, calculator, email, theme, space-invaders, facts, analytics, tour, pet, touch-controls, frogger, game-picker)
+    strings/          Κείμενα και στις δύο γλώσσες (home, game, account, booking, admin, weather, chat, calculator, email, theme, space-invaders, facts, analytics, tour, pet, touch-controls, frogger, game-picker, privacy)
   assets/             Εικόνες και η γραμματοσειρά Press Start 2P (άδεια στο fonts/OFL.txt)
 originals/            Τα αρχικά PNG (δεν σερβίρονται)
 space-dog-*.png       Τα αρχικά με το κράνος (αντίγραφα στο frontend/assets/images/)
@@ -221,6 +231,7 @@ CLAUDE.md             Μόνιμοι κανόνες για τον AI βοηθό
 | `TIMEZONE` | Ζώνη ώρας της επιχείρησης, προεπιλογή `Europe/Athens` |
 | `SEED_DEMO` | Με `0` δεν δημιουργούνται δοκιμαστικά ραντεβού |
 | `DATABASE_URL` | Άλλη βάση, π.χ. PostgreSQL στο Neon: `postgresql://...` (μόνο ως μεταβλητή περιβάλλοντος) |
+| `WEATHER_API_KEY` | [Κλειδί WeatherAPI.com](https://www.weatherapi.com/my/) για τον καιρό. Χωρίς αυτό ο καιρός είναι ανενεργός. |
 | `GEMINI_API_KEY` | [Κλειδί Google Gemini](https://aistudio.google.com/apikey) για το AI chat. Χωρίς αυτό το chat είναι κλειστό. |
 | `GEMINI_MODEL` | Μοντέλο Gemini, προεπιλογή `gemini-3.5-flash-lite` |
 | `RESEND_API_KEY` | [Κλειδί Resend](https://resend.com/api-keys) για τα email επιβεβαίωσης. Χωρίς αυτό γίνεται μόνο προεπισκόπηση. |
@@ -259,9 +270,10 @@ CLAUDE.md             Μόνιμοι κανόνες για τον AI βοηθό
 | `POST` | `/api/auth/register`, `/api/auth/login` | όλοι | `{"username", "password"}` |
 | `POST` | `/api/auth/logout` | όλοι | Αποσύνδεση |
 | `GET` | `/api/auth/me` | όλοι | Τρέχων χρήστης ή `null` |
+| `POST` | `/api/account/delete` | χρήστης | `{"password"}`, σβήνει τον δικό του λογαριασμό και τα δεδομένα του |
 | `GET` | `/api/scores` | όλοι | Τα 10 καλύτερα σκορ |
 | `POST` | `/api/scores` | όλοι | `{"score"}`, και `"name"` για επισκέπτες |
-| `GET` | `/api/weather?city=` | όλοι | Θερμοκρασία, συνθήκες και ονόματα τόπου στις δύο γλώσσες |
+| `GET` | `/api/weather?city=` | όλοι | Θερμοκρασία, κατάσταση, και ονόματα τόπου και ουρανός στις δύο γλώσσες |
 | `POST` | `/api/chat` | όλοι | `{"question"}` (2-300 χαρακτήρες), επιστρέφει `{"answer"}` |
 | `POST` | `/api/calculator` | όλοι | `{"weight", "age", "activity"}`, επιστρέφει θερμίδες, τροφή και νερό |
 | `GET`, `PUT` | `/api/calculator/profile` | χρήστης | Ανάγνωση ή αποθήκευση του σκύλου του: `{"name", "weight", "age", "activity"}` |
@@ -281,10 +293,13 @@ CLAUDE.md             Μόνιμοι κανόνες για τον AI βοηθό
 Τα ονόματα έχουν 3-12 χαρακτήρες (γράμματα, αριθμούς, κενά και `. _ -`), οι κωδικοί 8-128 και τα σκορ είναι
 ακέραιοι από 1 έως 50.000. Ο επισκέπτης δεν μπορεί να βάλει όνομα εγγεγραμμένου χρήστη.
 
-Το endpoint του καιρού απαντάει `404 city_not_found` για άγνωστη πόλη, `422` για όνομα με λιγότερους
-από 2 ή περισσότερους από 60 χαρακτήρες, και `503 weather_unavailable` όταν δεν απαντάει το Open-Meteo.
-Ο server χρειάζεται σύνδεση στο internet γι' αυτό. Ο καιρός μιας πόλης
-ξαναχρησιμοποιείται για 15 λεπτά χωρίς νέα κλήση.
+Το endpoint του καιρού απαντάει `404 city_not_found` για άγνωστη πόλη, `422` για όνομα κάτω από 2 ή πάνω από 60
+χαρακτήρες και `503 weather_unavailable` χωρίς κλειδί ή όταν το WeatherAPI.com δεν απαντάει. Ο καιρός μιας πόλης
+ξαναχρησιμοποιείται για 15 λεπτά χωρίς νέα ερώτηση. Το WeatherAPI.com καταλαβαίνει μόνο λατινικούς χαρακτήρες,
+γι' αυτό το `backend/weather_places.py` μεταφράζει τα γνωστά ελληνικά ονόματα και γράφει τα υπόλοιπα με λατινικά.
+
+Browsers καλούν το API μόνο από `https://naughtyluna.com`, `https://www.naughtyluna.com` και
+`http://127.0.0.1:8000` (`backend/cors.py`· για άλλο domain αλλάζεις τη λίστα εκεί).
 
 Το chat δέχεται 5 ερωτήσεις το λεπτό ανά IP και ανά λογαριασμό (`429 rate_limited`, με `Retry-After`).
 Απαντάει επίσης `429 quota_exceeded` όταν εξαντληθεί το όριο της Google για το κλειδί,
@@ -305,8 +320,10 @@ CLAUDE.md             Μόνιμοι κανόνες για τον AI βοηθό
 - Το chat δεν έχει ημερήσιο συνολικό όριο, άρα πολλές διευθύνσεις μαζί μπορούν να εξαντλήσουν το κλειδί. Πίσω από
   reverse proxy, ρύθμισε το uvicorn να περνάει την IP του επισκέπτη, αλλιώς όλοι μοιράζονται ένα όριο.
 - Ο περιορισμός θέματος είναι οδηγία προς το AI: καμιά φορά μπορεί να παρακαμφθεί, και οι απαντήσεις μπορεί να έχουν λάθη.
-- Το δωρεάν API του Open-Meteo είναι για μη εμπορική χρήση και ζητάει αναφορά της πηγής (ο σύνδεσμος στο
-  πεδίο του καιρού). Πριν από εμπορική χρήση, δες τους [όρους του](https://open-meteo.com/en/terms).
+- Η κάρτα καιρού δείχνει τον σύνδεσμο «Powered by WeatherAPI.com»· δες τους
+  [όρους και τα όρια](https://www.weatherapi.com/terms.aspx) του πλάνου σου. Το endpoint δεν έχει δικό του όριο.
+- Η πολιτική απορρήτου (`frontend/privacy.html`) δεν έχει στοιχεία επικοινωνίας. Πρόσθεσέ τα, και κράτα το κείμενο
+  αληθινό όταν το site αρχίσει να κρατάει κάτι νέο. Δεν αποτελεί νομική συμβουλή.
 - Το σκορ υπολογίζεται στον browser, άρα κάποιος με τεχνικές γνώσεις μπορεί να στείλει ψεύτικο.
 - Δεν υπάρχει φίλτρο για προσβλητικά ονόματα ούτε επαναφορά κωδικού.
 - Η αποσύνδεση σβήνει το cookie, αλλά ένα αντιγραμμένο token ισχύει ως τη λήξη του.

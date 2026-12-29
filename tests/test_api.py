@@ -59,29 +59,39 @@ def test_chat_rate_limit(client, monkeypatch):
 
 
 def test_weather_is_cached_and_fails_safely(client, monkeypatch):
-    calls = []
+    asked = []
 
-    def fake_fetch(url, **params):
-        calls.append(url)
-        if url.endswith("/search"):
-            found = {"id": 1, "name": "Athens", "country": "Greece", "latitude": 38, "longitude": 23}
-            return {"results": [found]}
-        if url.endswith("/get"):
-            return {"name": "Αθήνα", "country": "Ελλάδα"}
-        return {"current": {"temperature_2m": 21.5, "weather_code": 0, "is_day": 1}}
+    def fake_fetch(query, lang):
+        asked.append((query, lang))
+        if query == "xqzzv":
+            return None
+        return {
+            "location": {"name": "Athens", "country": "Greece"},
+            "current": {"temp_c": 21.5, "is_day": 1, "condition": {"code": 1000, "text": f"sky-{lang}"}},
+        }
 
     monkeypatch.setattr(weather, "fetch", fake_fetch)
-    first = client.get("/api/weather", params={"city": "Athens"})
-    assert first.json()["condition"] == "clear"
-    assert client.get("/api/weather", params={"city": " ATHENS "}).json() == first.json()
-    assert len(calls) == 3  # search, other language, forecast: nothing the second time
+    first = client.get("/api/weather", params={"city": "Athens"}).json()
+    assert first == {
+        "city": {"el": "Αθήνα", "en": "Athens"},
+        "country": {"el": "Ελλάδα", "en": "Greece"},
+        "description": {"el": "sky-el", "en": "sky-en"},
+        "temperature": 21.5,
+        "condition": "clear",
+        "is_day": True,
+    }
+    # The Greek name is the same search, so it comes from the cache.
+    assert client.get("/api/weather", params={"city": " ΑΘΗΝΑ "}).json() == first
+    assert asked == [("Athens, Greece", "en"), ("Athens, Greece", "el")]
 
-    # After 15 minutes only the forecast is asked again, and an outage is not a crash.
-    for key, (_, conditions) in weather._forecasts.items():
-        weather._forecasts[key] = (float("-inf"), conditions)
+    assert client.get("/api/weather", params={"city": "xqzzv"}).status_code == 404
+    assert client.get("/api/weather", params={"city": "auto:ip"}).status_code == 404
 
-    def unreachable(url, **params):
-        raise TimeoutError
+    for key, (_, found) in weather._forecasts.items():
+        weather._forecasts[key] = (float("-inf"), found)
+
+    def unreachable(query, lang):
+        raise OSError("no network")
 
     monkeypatch.setattr(weather, "fetch", unreachable)
     down = client.get("/api/weather", params={"city": "Athens"})
@@ -153,3 +163,41 @@ def test_an_ordinary_account_is_never_promoted(client, monkeypatch):
         users.ensure_admin(db)
         assert not users.find_user(db, "boss").is_admin
         assert users.find_user(db, "admin").is_admin
+
+
+def test_deleting_an_account_erases_its_data(user, working_day):
+    user.post("/api/bookings", json={"service": "vet", "day": working_day.isoformat(), "hour": 9})
+    dog = {"name": "Rex", "weight": 10, "age": "adult", "activity": "normal"}
+    user.put("/api/calculator/profile", json=dog)
+    for board in ("scores", "space-scores", "frogger-scores"):
+        user.post(f"/api/{board}", json={"score": 100})
+    old_session = user.cookies.get("session")
+
+    wrong = user.post("/api/account/delete", json={"password": "not-the-password"})
+    assert wrong.status_code == 403
+    assert user.post("/api/account/delete", json={"password": "password123"}).status_code == 204
+    assert user.get("/api/auth/me").json() is None
+    for board in ("scores", "space-scores", "frogger-scores"):
+        assert user.get(f"/api/{board}").json() == []
+
+    # The freed name and id go to someone new, whom the old session must not reach.
+    user.post("/api/auth/register", json={"username": "Maria", "password": "password123"})
+    assert user.get("/api/bookings").json() == []
+    assert user.get("/api/calculator/profile").json() == {"dog": None}
+    user.cookies.clear()
+    user.cookies.set("session", old_session)
+    assert user.get("/api/auth/me").json() is None
+
+
+def test_the_administrator_is_not_deleted(client):
+    client.post("/api/auth/login", json={"username": "admin", "password": "test-admin-password"})
+    reply = client.post("/api/account/delete", json={"password": "test-admin-password"})
+    assert (reply.status_code, reply.json()["detail"]) == (403, "admin_account")
+
+
+def test_cors_allows_only_our_own_origins(client):
+    for origin in ("https://naughtyluna.com", "https://www.naughtyluna.com", "http://127.0.0.1:8000"):
+        reply = client.get("/api/health", headers={"Origin": origin})
+        assert reply.headers["access-control-allow-origin"] == origin
+    other = client.get("/api/health", headers={"Origin": "https://example.com"})
+    assert "access-control-allow-origin" not in other.headers

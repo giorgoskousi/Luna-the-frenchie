@@ -202,17 +202,19 @@ CLAUDE.md             Standing rules for the AI assistant
 
 ## Accounts and settings
 
-There is no default password. The administrator account, `admin`, is created at startup only when
-`ADMIN_PASSWORD` is set; without it there is no administrator. Changing the value updates the account at
-the next start. Nobody can sign up as `admin`. Removing the setting does not delete an account that
-already exists.
+There is no default password. The administrator account is created at startup only when `ADMIN_PASSWORD`
+is set; without it there is no administrator. Its name is `ADMIN_USERNAME` (3-12 characters), `admin` if not
+set. Changes apply at the next start; after a change of name, the old account becomes an ordinary one. Nobody
+can sign up with these names. A name that already belongs to an ordinary account is not promoted. Removing
+the settings does not delete an account that already exists.
 
 Settings are read from environment variables or a `.env` file (see `.env.example`; never committed):
 
 | Name | Meaning |
 |---|---|
 | `SECRET_KEY` | Signs login tokens. Generated and written to `.env` on first run. |
-| `ADMIN_PASSWORD` | Password of the `admin` account. Without it, the account is not created. |
+| `ADMIN_USERNAME` | Name of the administrator, `admin` by default |
+| `ADMIN_PASSWORD` | Password of the administrator. Without it, the account is not created. |
 | `TIMEZONE` | Business time zone, `Europe/Athens` by default |
 | `SEED_DEMO` | `0` disables the demo appointments |
 | `DATABASE_URL` | Another database, such as PostgreSQL on Neon: `postgresql://...` (environment variable only) |

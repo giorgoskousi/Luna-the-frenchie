@@ -1,5 +1,6 @@
 """The users table, password hashing and the JWT session cookie."""
 
+import logging
 from datetime import datetime, timedelta, timezone
 from typing import Annotated
 
@@ -15,7 +16,9 @@ from .database import Base, get_db
 
 COOKIE_NAME = "session"
 SESSION = timedelta(days=7)
-ADMIN_USERNAME = "admin"
+ADMIN_USERNAME = " ".join((setting("ADMIN_USERNAME") or "admin").split())
+if not 3 <= len(ADMIN_USERNAME) <= 12:  # the size of the column, as for every username
+    raise ValueError("ADMIN_USERNAME must be 3-12 characters")
 
 hasher = PasswordHasher()
 # Checked when the username is unknown, so both failures take the same time.
@@ -62,8 +65,17 @@ def ensure_admin(db: Session) -> None:
     admin = find_user(db, ADMIN_USERNAME)
     if admin is None:
         db.add(new_user(ADMIN_USERNAME, configured, is_admin=True))
+    elif not admin.is_admin:
+        # Someone signed up with this name. Their open session must not become an administrator's.
+        logging.getLogger("uvicorn.error").warning(
+            "ADMIN_USERNAME belongs to an ordinary account: no administrator was set up."
+        )
+        return
     elif not password_matches(admin, configured):
         admin.password_hash = hasher.hash(configured)
+    # Only one administrator: an earlier name, such as "admin", loses the rights.
+    for other in db.scalars(select(User).where(User.is_admin, User.username_key != ADMIN_USERNAME.casefold())):
+        other.is_admin = False
     db.commit()
 
 

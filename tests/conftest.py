@@ -10,6 +10,7 @@ _folder = tempfile.mkdtemp(prefix="luna-tests-")
 os.environ["DATABASE_URL"] = f"sqlite:///{Path(_folder, 'test.db').as_posix()}"
 os.environ["SECRET_KEY"] = "test-only-secret-key-0123456789abcdef"
 os.environ["ADMIN_PASSWORD"] = "test-admin-password"
+os.environ["ADMIN_USERNAME"] = "admin"  # whatever the developer's .env says
 os.environ["SEED_DEMO"] = "0"
 
 import pytest

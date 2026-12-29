@@ -136,3 +136,20 @@ def test_no_administrator_without_a_password(client, monkeypatch):
     # The name cannot be taken by a visitor either.
     response = client.post("/api/auth/register", json={"username": "Admin", "password": "password123"})
     assert response.status_code == 409
+
+
+def test_the_administrator_can_have_another_name(client, monkeypatch):
+    monkeypatch.setattr(users, "ADMIN_USERNAME", "Boss")
+    with SessionLocal() as db:
+        users.ensure_admin(db)
+        assert users.find_user(db, "boss").is_admin
+        assert not users.find_user(db, "admin").is_admin  # the earlier one
+
+
+def test_an_ordinary_account_is_never_promoted(client, monkeypatch):
+    client.post("/api/auth/register", json={"username": "Boss", "password": "password123"})
+    monkeypatch.setattr(users, "ADMIN_USERNAME", "Boss")
+    with SessionLocal() as db:
+        users.ensure_admin(db)
+        assert not users.find_user(db, "boss").is_admin
+        assert users.find_user(db, "admin").is_admin

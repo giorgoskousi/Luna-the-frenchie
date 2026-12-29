@@ -41,8 +41,8 @@ class UserOut(BaseModel):
 
 @router.post("/register", response_model=UserOut, status_code=201)
 def register(data: SignUp, request: Request, response: Response, db: Db):
-    # The admin's name stays reserved, even before ADMIN_PASSWORD has created the account.
-    if data.username.casefold() == ADMIN_USERNAME or find_user(db, data.username):
+    # The admin's names stay reserved, even before ADMIN_PASSWORD has created the account.
+    if data.username.casefold() in {"admin", ADMIN_USERNAME.casefold()} or find_user(db, data.username):
         raise HTTPException(409, "username_taken")
     user = new_user(data.username, data.password)
     db.add(user)

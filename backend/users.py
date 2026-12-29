@@ -16,8 +16,6 @@ from .database import Base, get_db
 COOKIE_NAME = "session"
 SESSION = timedelta(days=7)
 ADMIN_USERNAME = "admin"
-# Requested default for local use. Set ADMIN_PASSWORD before putting the site online.
-DEFAULT_ADMIN_PASSWORD = "admin123"
 
 hasher = PasswordHasher()
 # Checked when the username is unknown, so both failures take the same time.
@@ -57,11 +55,14 @@ def password_matches(user: User | None, password: str) -> bool:
 
 
 def ensure_admin(db: Session) -> None:
+    """Creates or updates the administrator. Without ADMIN_PASSWORD there is nothing to do."""
     configured = setting("ADMIN_PASSWORD")
+    if not configured:
+        return
     admin = find_user(db, ADMIN_USERNAME)
     if admin is None:
-        db.add(new_user(ADMIN_USERNAME, configured or DEFAULT_ADMIN_PASSWORD, is_admin=True))
-    elif configured and not password_matches(admin, configured):
+        db.add(new_user(ADMIN_USERNAME, configured, is_admin=True))
+    elif not password_matches(admin, configured):
         admin.password_hash = hasher.hash(configured)
     db.commit()
 

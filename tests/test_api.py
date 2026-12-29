@@ -1,4 +1,5 @@
-from backend import chat, weather
+from backend import chat, users, weather
+from backend.database import SessionLocal
 
 
 def test_login(client):
@@ -122,3 +123,16 @@ def test_frogger_has_its_own_top_10(user):
     assert user.get("/api/admin/stats").json()["top_score"]["game"] == "frogger"
     assert user.delete(url).status_code == 204
     assert user.get("/api/frogger-scores").json() == []
+
+
+def test_no_administrator_without_a_password(client, monkeypatch):
+    with SessionLocal() as db:
+        db.query(users.User).delete()
+        db.commit()
+        monkeypatch.setattr(users, "setting", lambda name: None)
+        users.ensure_admin(db)
+        assert users.find_user(db, "admin") is None
+
+    # The name cannot be taken by a visitor either.
+    response = client.post("/api/auth/register", json={"username": "Admin", "password": "password123"})
+    assert response.status_code == 409

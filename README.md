@@ -202,19 +202,20 @@ CLAUDE.md             Standing rules for the AI assistant
 
 ## Accounts and settings
 
-A default administrator is created on first run: **`admin` / `admin123`**. This password is public, so
-set `ADMIN_PASSWORD` before anyone else can reach the site. Changing it there updates the account at
-the next start.
+There is no default password. The administrator account, `admin`, is created at startup only when
+`ADMIN_PASSWORD` is set; without it there is no administrator. Changing the value updates the account at
+the next start. Nobody can sign up as `admin`. Removing the setting does not delete an account that
+already exists.
 
 Settings are read from environment variables or a `.env` file (see `.env.example`; never committed):
 
 | Name | Meaning |
 |---|---|
 | `SECRET_KEY` | Signs login tokens. Generated and written to `.env` on first run. |
-| `ADMIN_PASSWORD` | Password of the `admin` account |
+| `ADMIN_PASSWORD` | Password of the `admin` account. Without it, the account is not created. |
 | `TIMEZONE` | Business time zone, `Europe/Athens` by default |
 | `SEED_DEMO` | `0` disables the demo appointments |
-| `DATABASE_URL` | Another database (environment variable only) |
+| `DATABASE_URL` | Another database, such as PostgreSQL on Neon: `postgresql://...` (environment variable only) |
 | `GEMINI_API_KEY` | [Google Gemini key](https://aistudio.google.com/apikey) for the AI chat. Without it the chat is off. |
 | `GEMINI_MODEL` | Gemini model, `gemini-3.5-flash-lite` by default |
 | `RESEND_API_KEY` | [Resend key](https://resend.com/api-keys) for confirmation emails. Without it they are only previewed. |

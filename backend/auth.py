@@ -8,6 +8,7 @@ from sqlalchemy.exc import IntegrityError
 
 from .scores import clean_name
 from .users import (
+    ADMIN_USERNAME,
     COOKIE_NAME,
     Db,
     OptionalUser,
@@ -40,7 +41,8 @@ class UserOut(BaseModel):
 
 @router.post("/register", response_model=UserOut, status_code=201)
 def register(data: SignUp, request: Request, response: Response, db: Db):
-    if find_user(db, data.username):
+    # The admin's name stays reserved, even before ADMIN_PASSWORD has created the account.
+    if data.username.casefold() == ADMIN_USERNAME or find_user(db, data.username):
         raise HTTPException(409, "username_taken")
     user = new_user(data.username, data.password)
     db.add(user)

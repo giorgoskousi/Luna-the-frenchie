@@ -172,7 +172,7 @@
      bottom of her picture, about a tenth of its width. Retro only; Space has no grass. */
   .scene::before {
     display: block;
-    height: calc(66px + env(safe-area-inset-bottom, 0px) + min(34vw, 66vh) * 0.11);
+    height: calc(84px + env(safe-area-inset-bottom, 0px) + min(34vw, 66vh) * 0.11);
   }
 
   .conversation::before {

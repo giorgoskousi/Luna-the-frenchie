@@ -16,7 +16,7 @@ retro game style. The back end is Python (FastAPI); the front end is plain HTML,
 - **Petting:** click Luna and she wiggles happily, with her paws in place, and says one of 10 playful lines.
 - **Talking mascot:** a typewriter speech bubble, with Luna's mouth opening and closing while she talks.
   Click the bubble or press `Esc` to skip the typing.
-- **Six choices:** learn about the site, games, book Luna's appointment, use the food calculator, ask about the
+- **Six choices:** learn about the site, games, the calendar and reminders, use the food calculator, ask about the
   weather, or ask Luna (AI).
 - **Food calculator:** give the dog's name, weight, age (puppy, adult, senior) and activity to get daily
   calories, grams of dry food and ml of water. Logged-in users can save one dog to their profile; on later
@@ -31,23 +31,23 @@ retro game style. The back end is Python (FastAPI); the front end is plain HTML,
   Luna answers with the real temperature and sky, in Greek or English, and suggests a walk or staying in.
   The data comes from [WeatherAPI.com](https://www.weatherapi.com/) and needs a `WEATHER_API_KEY`.
 - **Privacy and account deletion:** every page links to a Greek and English privacy policy. Logged-in users can
-  delete their account there, after typing their password. It erases the account, appointments, saved dog and
+  delete their account there, after typing their password. It erases the account, reminders, saved dog and
   the scores under that name, for good. The administrator's account cannot be deleted this way.
 - **Accounts:** sign up and log in. Passwords are hashed with Argon2; the session is a JWT in an
   `HttpOnly`, `SameSite=Strict` cookie that lasts 7 days.
-- **Book Luna's Appointment:** logged-in users pick Vet, Grooming, Dog Training or Pet Daycare, a date
-  and a time, see which times are taken, and view or cancel their own appointments.
-- **Confirmation email:** the booking form asks for an email address, and a Greek or English HTML email with
-  the service, date, time and a message from Luna is sent in the background through [Resend](https://resend.com).
-  If it cannot be delivered, the page shows a preview of the email instead.
-- **Step-by-step booking:** four service cards with animated pixel-art icons first, then the date, then the free times.
-- **Demo appointments:** when there are no bookings at all, the server creates six for the next working
-  days, so the calendar is not empty. `SEED_DEMO=0` turns this off.
+- **Calendar and reminders:** logged-in users keep reminders with a title, a category (Birthday, Doctor,
+  Personal, Pet), a date, an hour (10:00 by default), an optional note and yearly repetition. Only they see them.
+- **Notifications outside the app:** "🔔 Turn on Notifications" delivers reminders as Web Push to the device,
+  even when the app is closed. They can also come by email (Resend), after the user confirms the address through
+  the link sent to it.
+- **Add to Phone:** every reminder downloads as an `.ics` file for the device's own calendar.
+- **Luna remembers:** when there is a reminder today, it is the first thing in her speech bubble.
+- **Luna's birthday 🎂:** it is in everybody's calendar, 14 August at 10:00. On that day the home page has a cake
+  and confetti.
 - **Look:** pixel-art sky and grass on the home page and in the game, a warm cream background elsewhere, white cards with soft shadows, coral and green accents.
-- **Admin page:** the administrator sees every appointment and can delete appointments and scores.
-- **Statistics and export:** live cards for users, appointments, the most popular service and the highest game
-  score, and a button that downloads every appointment as a CSV file (`;` separated in Greek, so Excel opens it
-  in columns).
+- **Admin page:** the administrator deletes scores, and cannot see users' reminders.
+- **Statistics:** live cards for users, reminders, devices with notifications, the most popular category and the
+  highest score.
 - **Game, "Run, Luna!":** jump over obstacles and collect bones (10 points), dog
   biscuits (15), balls (20) and sausages (25). Some float high, for a jump; others lie on the ground, well clear of
   the obstacles, and the points pop up over Luna's head. `Space`, `↑` or tap to jump;
@@ -67,7 +67,7 @@ retro game style. The back end is Python (FastAPI); the front end is plain HTML,
 - **Greek and English:** a GR/EN switch at the top right. The choice is remembered in the browser.
 - **Installable app (PWA):** "Luna Pet Care & Games" can be added to the home screen of Android, iPhone and iPad
   and opens full screen, without the browser's bars. Without a connection the pages and games still open;
-  accounts, bookings, scores, weather and chat need the server.
+  accounts, reminders, scores, weather and chat need the server.
 - **Touch buttons in the games:** on touch screens, "Run, Luna!" shows a big Jump button, and Space Invaders shows
   left, right and Fire. Hold Fire to keep shooting. In landscape the buttons sit on both sides of the game.
 - **Full-screen games:** on phones and tablets the game fills the screen, with the score and a "✕ Close" button on
@@ -118,8 +118,8 @@ When you add a front-end file, add it to the list in `frontend/service-worker.js
 .\.venv\Scripts\python -m pytest
 ```
 
-They cover login, booking, the Sunday rule, the food calculator, the chat rate limit, the weather cache and
-the admin statistics and CSV. They use a temporary database and never call an outside service.
+They cover login, reminders and their hourly check, the food calculator, the chat rate limit, the weather cache and
+the admin statistics. They use a temporary database and never call an outside service.
 
 ## Docker (production)
 
@@ -131,7 +131,7 @@ docker run -d --name luna -p 8000:8000 -v luna-data:/data \
 
 - The container does not start without `SECRET_KEY` and `ADMIN_PASSWORD`. Add `-e GEMINI_API_KEY=...` and
   `-e RESEND_API_KEY=...` for the chat and the emails, or pass `--env-file` with a file of your own.
-- The database is in the `/data` volume, demo appointments are off, and it runs as an ordinary user.
+- The database is in the `/data` volume, and it runs as an ordinary user.
 - Put it behind an HTTPS reverse proxy and set `FORWARDED_ALLOW_IPS` to the proxy's address. Without that,
   all visitors share one rate limit and the login cookie is not marked `Secure`.
 - Keep it to one container and one worker: rate limits and caches are kept in memory.
@@ -149,10 +149,10 @@ backend/
   frogger_scores.py   Luna Frogger leaderboard router and table
   users.py            Users table, password hashing, JWT
   auth.py             Sign up / log in router
-  bookings.py         Appointments router and rules
-  seed.py             Demo appointments
-  email_service.py    Confirmation emails (Resend)
-  analytics.py        Admin statistics and CSV export
+  reminders.py        Reminders: table, rules, API, .ics file
+  notifications.py    Web Push, email (Resend) and the hourly check
+  generate_vapid.py   Creates the notification keys
+  analytics.py        Admin statistics
   admin.py            Admin router
   weather.py          Weather router (calls WeatherAPI.com)
   weather_places.py   Greek names of places
@@ -169,19 +169,21 @@ frontend/
   manifest.json       Name, icons and colours of the installable app
   service-worker.js   Installation and offline copy
   login.html          Log in / sign up
-  bookings.html       Appointments
+  calendar.html       Calendar and reminders
+  bookings.html       Old address, leads to the calendar
   admin.html          Administrator page
   privacy.html        Privacy policy and account deletion
-  css/                theme (colours), style, game, lang, account, pages, booking, service-icons, date-field, admin, weather, chat, calculator, email, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive, footer, game-fullscreen
+  css/                theme (colours), style, game, lang, account, pages, date-field, reminders, celebrate, admin, weather, chat, calculator, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive, footer, game-fullscreen
   js/
     main.js           Luna's dialogue and choice buttons
     i18n.js           Language switching
     api.js            Requests to the server
     account.js        Account links, current user
     login.js          Log in / sign up form
-    bookings.js       Appointments page
+    reminders.js      The calendar page
+    push.js           Turning notifications on for the device
+    today.js          What Luna says first, and her birthday
     admin.js          Administrator page
-    service-icons.js  Animated SVG icons of the services
     date-field.js     Date input shown as dd-mm-yyyy
     dates.js          Date formatting
     footer.js         The links at the bottom of the pages
@@ -203,8 +205,7 @@ frontend/
     weather.js        City panel and Luna's weather answers
     chat.js           Question panel and Luna's AI answers
     calculator.js     Food calculator panel and saved dog
-    email-confirmation.js  Email field and confirmation card
-    strings/          Texts in both languages (home, game, account, booking, admin, weather, chat, calculator, email, theme, space-invaders, facts, analytics, tour, pet, touch-controls, frogger, game-picker, privacy)
+    strings/          Texts in both languages (home, game, account, reminders, admin, weather, chat, calculator, theme, space-invaders, facts, analytics, tour, pet, touch-controls, frogger, game-picker, privacy)
   assets/             Images and the Press Start 2P font (licence in fonts/OFL.txt)
 originals/            Original PNG artwork (not served)
 space-dog-*.png       Original helmet artwork (copies in frontend/assets/images/)
@@ -227,13 +228,16 @@ Settings are read from environment variables or a `.env` file (see `.env.example
 | `ADMIN_USERNAME` | Name of the administrator, `admin` by default |
 | `ADMIN_PASSWORD` | Password of the administrator. Without it, the account is not created. |
 | `TIMEZONE` | Business time zone, `Europe/Athens` by default |
-| `SEED_DEMO` | `0` disables the demo appointments |
 | `DATABASE_URL` | Another database, such as PostgreSQL on Neon: `postgresql://...` (environment variable only) |
 | `WEATHER_API_KEY` | [WeatherAPI.com key](https://www.weatherapi.com/my/) for the weather panel. Without it the weather is off. |
 | `GEMINI_API_KEY` | [Google Gemini key](https://aistudio.google.com/apikey) for the AI chat. Without it the chat is off. |
 | `GEMINI_MODEL` | Gemini model, `gemini-3.5-flash-lite` by default |
-| `RESEND_API_KEY` | [Resend key](https://resend.com/api-keys) for confirmation emails. Without it they are only previewed. |
+| `RESEND_API_KEY` | [Resend key](https://resend.com/api-keys) for reminder emails. Without it none are sent. |
 | `EMAIL_FROM` | Sender, `Luna <onboarding@resend.dev>` by default. That one only delivers to your own Resend address; to email anyone, verify a domain in Resend and use an address on it. |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Keys of the notifications (see "Notifications") |
+| `VAPID_EMAIL` | Contact address for the push services |
+| `CRON_SECRET` | Protects the hourly check |
+| `SITE_URL` | Address of the site for links in emails, `https://naughtyluna.com` if not set |
 
 Settings are read when the server starts, so restart it after changing them.
 
@@ -250,15 +254,30 @@ Resting energy is `RER = 70 × kg^0.75` kcal, and the daily need is `DER = RER �
 Dry food assumes 350 kcal per 100 g (rounded to 5 g). Water is 1 ml per kcal, including the water in food
 (rounded to 10 ml). These are estimates for a healthy dog, not veterinary advice.
 
-## Booking rules
+## Notifications
 
-- Shown durations: vet 45 minutes, grooming and training 60; for daycare you pick the drop-off time.
-- Start times every hour from 09:00 to 18:00.
-- No Sundays, no past dates or times, at most 90 days ahead.
-- One booking per service, date and time. The database enforces this.
-- Users cancel only their own upcoming appointments.
-- The email address is used for the confirmation and not stored. An account can send 5 emails an hour; after
-  that bookings still work and the email is only previewed. Cancelling sends no email.
+1. Create the keys (once; if you change them, every device has to turn notifications on again):
+
+   ```powershell
+   .\.venv\Scripts\python -m backend.generate_vapid
+   ```
+
+2. Put the three lines it prints, and a `VAPID_EMAIL`, in `.env` and in the server's environment variables.
+3. Set up an outside cron (for example [cron-job.org](https://cron-job.org)) to call, **every hour**,
+   `https://naughtyluna.com/api/reminders/run-notifications` with the header `Authorization: Bearer <CRON_SECRET>`.
+
+Each call sends today's reminders whose hour has come (in `TIMEZONE`, `Europe/Athens` by default) and that have
+not gone out this year. If nothing arrives, the next call tries again. If the cron does not run at all during a
+day, that day's notification is lost.
+
+On iPhone and iPad, notifications need iOS 16.4 or later and the app on the Home Screen. Logging out stops the
+notifications on that device.
+
+## Reminder rules
+
+- Title 1-80 characters, note up to 500, whole hours, up to 200 reminders per user.
+- A past date is allowed only with yearly repetition. 29 February is celebrated on the 28th in other years.
+- Up to 10 reminder emails a day per account, and 3 confirmation messages an hour.
 
 ## API
 
@@ -275,18 +294,21 @@ Dry food assumes 350 kcal per 100 g (rounded to 5 g). Water is 1 ml per kcal, in
 | `POST` | `/api/chat` | anyone | `{"question"}` (2-300 characters), returns `{"answer"}` |
 | `POST` | `/api/calculator` | anyone | `{"weight", "age", "activity"}`, returns calories, food and water |
 | `GET`, `PUT` | `/api/calculator/profile` | user | Read or save own dog: `{"name", "weight", "age", "activity"}` |
-| `GET` | `/api/bookings/slots?service=&day=` | user | Free, booked and past times |
-| `GET`, `POST` | `/api/bookings` | user | List own, or book `{"service", "day", "hour"}`, plus optional `"email"`, `"lang"` |
-| `GET` | `/api/email/{id}` | user | What happened to own confirmation email: `sending`, `sent` or `preview` |
-| `DELETE` | `/api/bookings/{id}` | user | Cancel own |
+| `GET`, `POST` | `/api/reminders` | user | List, or add `{"title", "category", "day", "hour", "note", "yearly"}` |
+| `GET` | `/api/reminders/today` | user | Today's |
+| `DELETE` | `/api/reminders/{id}` | user | Delete own |
+| `GET` | `/api/reminders/{id}/ics?lang=` | user | Calendar file |
+| `GET` | `/api/reminders/push-key` | anyone | Public VAPID key, or `null` |
+| `POST` | `/api/reminders/subscriptions`, `.../remove` | user | Add or remove a device for notifications |
+| `GET`, `PUT` | `/api/reminders/email` | user | Email for reminders |
+| `POST` | `/api/reminders/email/confirm` | anyone | `{"token"}` of the emailed link |
+| `GET`, `POST` | `/api/reminders/run-notifications` | cron | Sends what is due |
 | `GET`, `POST` | `/api/space-scores` | anyone | Like `/api/scores`, for Space Invaders |
 | `DELETE` | `/api/admin/space-scores/{id}` | admin | Delete a Space Invaders score |
 | `GET`, `POST` | `/api/frogger-scores` | anyone | Like `/api/scores`, for Luna Frogger |
 | `DELETE` | `/api/admin/frogger-scores/{id}` | admin | Delete a Luna Frogger score |
-| `GET` | `/api/admin/bookings` | admin | All appointments |
-| `DELETE` | `/api/admin/bookings/{id}`, `/api/admin/scores/{id}` | admin | Delete |
-| `GET` | `/api/admin/stats` | admin | Totals, most popular service, highest score |
-| `GET` | `/api/admin/bookings.csv?lang=` | admin | All appointments as CSV (`el` or `en`) |
+| `DELETE` | `/api/admin/scores/{id}` | admin | Delete a score |
+| `GET` | `/api/admin/stats` | admin | Totals, most popular category, highest score |
 
 Names are 3-12 characters (letters, digits, spaces and `. _ -`), passwords 8-128, and scores whole
 numbers from 1 to 50,000. Guests cannot use the name of a registered user.
@@ -308,11 +330,10 @@ The database file `backend/portfolio.db` is created on first run and is not comm
 
 ## Before publishing
 
-- With a verified domain, any account can send a confirmation to any address. The address is not verified.
-  Email addresses and booking details are passed to Resend.
-- Set `SEED_DEMO=0` and delete the demo appointments (user `demo#`).
+- Reminder emails need a domain verified in Resend (`EMAIL_FROM`). The title and note pass through Resend.
+  The `bookings` table of the old appointments stays in older databases until you drop it.
 - Change the admin password and serve the site over HTTPS.
-- There is no limit on login attempts, sign-ups, bookings per user, score submissions or weather requests.
+- There is no limit on login attempts, sign-ups, score submissions or weather requests.
 - Chat questions are sent to Google. On the free tier Google may use them to improve its products
   ([terms](https://ai.google.dev/gemini-api/terms)).
 - The chat has no daily total, so many addresses together can still use up the key's quota. Behind a

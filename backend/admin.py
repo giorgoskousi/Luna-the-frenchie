@@ -1,30 +1,14 @@
-"""Administrator only: see and delete bookings and scores."""
+"""Administrator only: delete scores. Users' reminders are private and are not shown."""
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import select
 
-from .bookings import Booking, BookingOut, describe
 from .frogger_scores import FroggerScore
 from .models import Score
 from .space_scores import SpaceScore
-from .users import Db, User, require_admin
-
-
-class AdminBookingOut(BookingOut):
-    username: str
+from .users import Db, require_admin
 
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_admin)])
-
-
-@router.get("/bookings", response_model=list[AdminBookingOut])
-def all_bookings(db: Db):
-    query = (
-        select(Booking, User.username)
-        .join(User, User.id == Booking.user_id)
-        .order_by(Booking.day, Booking.hour, Booking.service)
-    )
-    return [describe(booking) | {"username": username} for booking, username in db.execute(query)]
 
 
 def delete_row(db, model, row_id: int) -> None:
@@ -33,11 +17,6 @@ def delete_row(db, model, row_id: int) -> None:
         raise HTTPException(404, "not_found")
     db.delete(row)
     db.commit()
-
-
-@router.delete("/bookings/{booking_id}", status_code=204)
-def delete_booking(booking_id: int, db: Db):
-    delete_row(db, Booking, booking_id)
 
 
 @router.delete("/scores/{score_id}", status_code=204)

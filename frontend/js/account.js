@@ -1,6 +1,7 @@
 // Who is logged in, and the account links at the top of every page.
 import { api } from "/js/api.js";
 import { onLangChange, t } from "/js/i18n.js";
+import { forgetDevice } from "/js/push.js";
 import "/js/strings/account.js";
 
 const nav = document.getElementById("account");
@@ -34,6 +35,7 @@ function render() {
     logout.type = "button";
     logout.textContent = t("nav.logout");
     logout.addEventListener("click", async () => {
+      await forgetDevice(); // needs the session, so first
       await api("/api/auth/logout", { method: "POST" });
       location.reload();
     });

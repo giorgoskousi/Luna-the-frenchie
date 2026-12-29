@@ -1,14 +1,13 @@
-// The live numbers and the CSV button at the top of the admin page.
+// The live numbers at the top of the admin page.
 import { userReady } from "/js/account.js";
 import { api } from "/js/api.js";
 import { onLangChange, t } from "/js/i18n.js";
 import "/js/strings/analytics.js";
-import "/js/strings/booking.js"; // service names
+import "/js/strings/reminders.js"; // category names
 
 const REFRESH_MS = 10_000;
 
 const byId = (id) => document.getElementById(id);
-const exportLink = byId("stats-export");
 const status = byId("stats-status");
 
 let stats = null;
@@ -21,16 +20,16 @@ function card(name, value, detail = "") {
 }
 
 function render() {
-  exportLink.href = `/api/admin/bookings.csv?lang=${document.documentElement.lang}`;
   status.textContent = failed ? t("stats.error") : "";
   if (!stats) return;
-  const { popular_service: popular, top_score: best } = stats;
+  const { popular_category: popular, top_score: best } = stats;
   card("users", stats.users);
-  card("bookings", stats.bookings);
+  card("reminders", stats.reminders);
+  card("devices", stats.devices);
   card(
     "popular",
-    popular ? t(`service.${popular.service}`) : "–",
-    popular ? t("stats.count", { count: popular.bookings }) : "",
+    popular ? t(`category.${popular.category}`) : "–",
+    popular ? t("stats.count", { count: popular.reminders }) : "",
   );
   card("score", best ? best.score : "–", best ? t(`stats.${best.game}`, { name: best.name }) : "");
 }
@@ -57,5 +56,5 @@ userReady.then((user) => {
   }, REFRESH_MS);
   // A deletion on this page should show in the numbers at once, not at the next refresh.
   const tables = new MutationObserver(load);
-  tables.observe(byId("admin-bookings"), { childList: true });
+  tables.observe(byId("admin-scores"), { childList: true });
 });

@@ -1,24 +1,20 @@
 import { userReady } from "/js/account.js";
 import { api } from "/js/api.js";
-import { formatDay, formatHour } from "/js/dates.js";
 import { onLangChange, t } from "/js/i18n.js";
 import "/js/strings/admin.js";
-import "/js/strings/booking.js";
 
 const byId = (id) => document.getElementById(id);
 const denied = byId("admin-denied");
 const content = byId("admin-content");
 const message = byId("admin-message");
 
-let bookings = [];
 let scores = [];
 let spaceScores = [];
 let froggerScores = [];
 let failed = false;
 
-function row(cells, onDelete, className = "") {
+function row(cells, onDelete) {
   const tr = document.createElement("tr");
-  tr.className = className;
   for (const text of cells) {
     const td = document.createElement("td");
     td.textContent = text; // never innerHTML: names come from strangers
@@ -37,17 +33,7 @@ function row(cells, onDelete, className = "") {
 
 function render() {
   message.textContent = failed ? t("error.generic") : "";
-  byId("bookings-empty").hidden = bookings.length > 0;
   byId("scores-empty").hidden = scores.length > 0;
-  byId("admin-bookings").replaceChildren(
-    ...bookings.map((b) =>
-      row(
-        [formatDay(b.day), formatHour(b.hour), t(`service.${b.service}`), b.username],
-        () => remove("bookings", b.id),
-        b.is_past ? "is-past" : "",
-      ),
-    ),
-  );
   byId("admin-scores").replaceChildren(
     ...scores.map((s, index) => row([index + 1, s.name, s.score], () => remove("scores", s.id))),
   );
@@ -62,8 +48,7 @@ function render() {
 }
 
 async function load() {
-  [bookings, scores, spaceScores, froggerScores] = await Promise.all([
-    api("/api/admin/bookings"),
+  [scores, spaceScores, froggerScores] = await Promise.all([
     api("/api/scores"),
     api("/api/space-scores"),
     api("/api/frogger-scores"),

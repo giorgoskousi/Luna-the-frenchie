@@ -2,7 +2,6 @@
 
 import os
 import tempfile
-from datetime import timedelta
 from pathlib import Path
 
 # These must be set before the app is imported: it reads them once, at import.
@@ -11,12 +10,11 @@ os.environ["DATABASE_URL"] = f"sqlite:///{Path(_folder, 'test.db').as_posix()}"
 os.environ["SECRET_KEY"] = "test-only-secret-key-0123456789abcdef"
 os.environ["ADMIN_PASSWORD"] = "test-admin-password"
 os.environ["ADMIN_USERNAME"] = "admin"  # whatever the developer's .env says
-os.environ["SEED_DEMO"] = "0"
 
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import bookings, chat, email_service, weather
+from backend import chat, notifications, weather
 from backend.database import Base, SessionLocal, engine
 from backend.main import app
 from backend.users import ensure_admin
@@ -38,8 +36,13 @@ def clean_slate(monkeypatch):
 
     monkeypatch.setattr(chat, "GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(chat, "ask_gemini", no_network)
-    monkeypatch.setattr(email_service, "RESEND_API_KEY", None)
-    monkeypatch.setattr(email_service, "urlopen", no_network)
+    notifications._confirmations.clear()
+    notifications._reminder_mails.clear()
+    monkeypatch.setattr(notifications, "RESEND_API_KEY", None)
+    monkeypatch.setattr(notifications, "urlopen", no_network)
+    monkeypatch.setattr(notifications, "webpush", no_network)
+    for name in ("VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_EMAIL", "CRON_SECRET"):
+        monkeypatch.setattr(notifications, name, f"test-{name.lower()}")
     monkeypatch.setattr(weather, "urlopen", no_network)
     monkeypatch.setattr(weather, "WEATHER_API_KEY", "test-key")
 
@@ -58,15 +61,3 @@ def user(client):
     )
     assert response.status_code == 201
     return client
-
-
-@pytest.fixture
-def working_day():
-    day = bookings.now().date() + timedelta(days=7)
-    return day + timedelta(days=1) if day.weekday() == bookings.SUNDAY else day
-
-
-@pytest.fixture
-def sunday():
-    today = bookings.now().date()
-    return today + timedelta(days=(bookings.SUNDAY - today.weekday()) % 7 or 7)

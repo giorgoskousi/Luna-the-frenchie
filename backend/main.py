@@ -5,10 +5,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import account, admin, analytics, auth, bookings, calculator, chat, email_service, frogger_scores, scores, space_scores, weather
+from . import account, admin, analytics, auth, calculator, chat, frogger_scores, notifications, reminders, scores, space_scores, weather
 from .cors import add_cors
 from .database import Base, SessionLocal, engine
-from .seed import seed_bookings
 from .users import ensure_admin
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
@@ -16,7 +15,6 @@ FRONTEND_DIR = Path(__file__).resolve().parent.parent / "frontend"
 Base.metadata.create_all(engine)
 with SessionLocal() as session:
     ensure_admin(session)
-    seed_bookings(session)
 
 app = FastAPI(title="Portfolio")
 add_cors(app)
@@ -47,13 +45,13 @@ def health() -> dict[str, str]:
 
 app.include_router(scores.router)
 app.include_router(auth.router)
-app.include_router(bookings.router)
+app.include_router(reminders.router)
+app.include_router(notifications.router)
 app.include_router(admin.router)
 app.include_router(analytics.router)
 app.include_router(weather.router)
 app.include_router(chat.router)
 app.include_router(calculator.router)
-app.include_router(email_service.router)
 app.include_router(space_scores.router)
 app.include_router(frogger_scores.router)
 app.include_router(account.router)

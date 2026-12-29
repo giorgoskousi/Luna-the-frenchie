@@ -5,23 +5,24 @@ const CACHE = "luna-v1"; // change the number to throw away the saved files
 const FILES = [
   "/",
   "/login.html",
+  "/calendar.html",
   "/bookings.html",
   "/privacy.html",
   "/manifest.json",
   ...[
-    "theme", "style", "game", "lang", "account", "pages", "booking", "service-icons", "date-field",
-    "email", "weather", "chat", "calculator", "breathing", "tour", "pet", "space-theme",
+    "theme", "style", "game", "lang", "account", "pages", "date-field", "reminders", "celebrate",
+    "weather", "chat", "calculator", "breathing", "tour", "pet", "space-theme",
     "touch-controls", "frogger", "game-picker", "responsive", "footer", "game-fullscreen",
   ].map((name) => `/css/${name}.css`),
   ...[
     "theme-init", "theme", "pwa", "i18n", "api", "account", "main", "weather", "chat", "facts",
     "tour", "pet", "calculator", "game", "leaderboard", "sprites", "treats", "space-invaders",
-    "touch-controls", "frogger", "game-picker", "login", "bookings", "service-icons", "date-field", "dates",
-    "email-confirmation", "footer", "privacy",
+    "touch-controls", "frogger", "game-picker", "login", "reminders", "push", "today", "date-field", "dates",
+    "footer", "privacy",
   ].map((name) => `/js/${name}.js`),
   ...[
     "theme", "account", "home", "weather", "chat", "facts", "tour", "pet", "calculator", "game",
-    "space-invaders", "touch-controls", "frogger", "game-picker", "booking", "email", "privacy",
+    "space-invaders", "touch-controls", "frogger", "game-picker", "reminders", "privacy",
   ].map((name) => `/js/strings/${name}.js`),
   "/assets/fonts/PressStart2P-Regular.ttf",
   "/assets/images/favicon.png",
@@ -66,7 +67,20 @@ async function networkFirst(request) {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   const url = new URL(request.url);
-  // The API is never touched: accounts, bookings and scores must always be live.
+  // The API is never touched: accounts, reminders and scores must always be live.
   if (request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
   event.respondWith(networkFirst(request));
+});
+
+// Reminders, sent by backend/notifications.py even while the app is closed.
+self.addEventListener("push", (event) => {
+  const { title = "Luna", body = "", url = "/calendar.html", tag } = event.data?.json() ?? {};
+  event.waitUntil(
+    self.registration.showNotification(title, { body, tag, data: { url }, icon: "/assets/icons/icon-192.png" }),
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(self.clients.openWindow(event.notification.data.url));
 });

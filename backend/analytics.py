@@ -1,52 +1,24 @@
-"""Administrator only: live numbers from the database, and all bookings as a CSV file.
+"""Administrator only: live numbers from the database. Counts, never what a reminder says."""
 
-A downloaded file has to be written on the server, so its Greek and English headings live here.
-"""
-
-import csv
-import io
 from typing import Literal
 
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
-from .bookings import Booking, Service, has_started, now
 from .frogger_scores import FroggerScore
 from .models import Score
+from .notifications import PushSubscription
+from .reminders import Category, Reminder
 from .space_scores import SpaceScore
 from .users import Db, User, require_admin
 
 router = APIRouter(prefix="/api/admin", tags=["analytics"], dependencies=[Depends(require_admin)])
 
-CSV_TEXTS = {
-    "el": {
-        # Excel with Greek regional settings splits columns on ";", not on ",".
-        "delimiter": ";",
-        "headings": ["Κωδικός", "Ημερομηνία", "Ώρα", "Υπηρεσία", "Χρήστης", "Κατάσταση"],
-        "upcoming": "Προσεχές",
-        "past": "Ολοκληρωμένο",
-        Service.VET: "Κτηνίατρος",
-        Service.GROOMING: "Καλλωπισμός / Μπάνιο",
-        Service.TRAINING: "Εκπαίδευση",
-        Service.DAYCARE: "Φύλαξη Ημέρας",
-    },
-    "en": {
-        "delimiter": ",",
-        "headings": ["ID", "Date", "Time", "Service", "User", "Status"],
-        "upcoming": "Upcoming",
-        "past": "Past",
-        Service.VET: "Vet",
-        Service.GROOMING: "Grooming",
-        Service.TRAINING: "Dog Training",
-        Service.DAYCARE: "Pet Daycare",
-    },
-}
 
-
-class PopularService(BaseModel):
-    service: Service
-    bookings: int
+class PopularCategory(BaseModel):
+    category: Category
+    reminders: int
 
 
 class TopScore(BaseModel):
@@ -57,22 +29,20 @@ class TopScore(BaseModel):
 
 class Stats(BaseModel):
     users: int
-    bookings: int
-    popular_service: PopularService | None
+    reminders: int
+    devices: int
+    popular_category: PopularCategory | None
     top_score: TopScore | None
-
-
-def safe_cell(value: str) -> str:
-    """Stops a spreadsheet from running a value as a formula (usernames come from strangers)."""
-    return f"'{value}" if value.startswith(("=", "+", "-", "@")) else value
 
 
 @router.get("/stats", response_model=Stats)
 def stats(db: Db):
+    own = ~Reminder.builtin  # Luna's birthday, which everyone has, is not counted
     popular = db.execute(
-        select(Booking.service, func.count())
-        .group_by(Booking.service)
-        .order_by(func.count().desc(), Booking.service)  # a tie goes alphabetically
+        select(Reminder.category, func.count())
+        .where(own)
+        .group_by(Reminder.category)
+        .order_by(func.count().desc(), Reminder.category)  # a tie goes alphabetically
         .limit(1)
     ).first()
 
@@ -84,41 +54,8 @@ def stats(db: Db):
 
     return {
         "users": db.scalar(select(func.count()).select_from(User)),
-        "bookings": db.scalar(select(func.count()).select_from(Booking)),
-        "popular_service": {"service": popular[0], "bookings": popular[1]} if popular else None,
+        "reminders": db.scalar(select(func.count()).select_from(Reminder).where(own)),
+        "devices": db.scalar(select(func.count()).select_from(PushSubscription)),
+        "popular_category": {"category": popular[0], "reminders": popular[1]} if popular else None,
         "top_score": best,
     }
-
-
-@router.get("/bookings.csv")
-def export_bookings(db: Db, lang: Literal["el", "en"] = "el"):
-    text = CSV_TEXTS[lang]
-    output = io.StringIO()
-    writer = csv.writer(output, delimiter=text["delimiter"])
-    writer.writerow(text["headings"])
-    query = (
-        select(Booking, User.username)
-        .join(User, User.id == Booking.user_id)
-        .order_by(Booking.day, Booking.hour, Booking.service)
-    )
-    for booking, username in db.execute(query):
-        writer.writerow(
-            [
-                booking.id,
-                booking.day.isoformat(),
-                f"{booking.hour:02d}:00",
-                text[Service(booking.service)],
-                safe_cell(username),
-                text["past" if has_started(booking.day, booking.hour) else "upcoming"],
-            ]
-        )
-    filename = f"luna-bookings-{now():%Y-%m-%d}.csv"
-    return Response(
-        # The byte order mark tells Excel the file is UTF-8, so Greek reads correctly.
-        output.getvalue().encode("utf-8-sig"),
-        media_type="text/csv; charset=utf-8",
-        headers={
-            "Content-Disposition": f'attachment; filename="{filename}"',
-            "Cache-Control": "no-store",
-        },
-    )

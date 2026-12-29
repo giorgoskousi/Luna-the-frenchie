@@ -51,17 +51,12 @@
         <h2 data-i18n="stats.title">Στατιστικά</h2>
         <dl class="stats">
           <div><dt data-i18n="stats.users">Χρήστες</dt><dd class="stat-value" id="stat-users">…</dd></div>
-          <div><dt data-i18n="stats.bookings">Ραντεβού</dt><dd class="stat-value" id="stat-bookings">…</dd></div>
-          <div><dt data-i18n="stats.popular">Δημοφιλέστερη υπηρεσία</dt><dd class="stat-value" id="stat-popular">…</dd><dd class="stat-detail" id="stat-popular-detail"></dd></div>
+          <div><dt data-i18n="stats.reminders">Υπενθυμίσεις</dt><dd class="stat-value" id="stat-reminders">…</dd></div>
+          <div><dt data-i18n="stats.devices">Συσκευές με ειδοποιήσεις</dt><dd class="stat-value" id="stat-devices">…</dd></div>
+          <div><dt data-i18n="stats.popular">Δημοφιλέστερη κατηγορία</dt><dd class="stat-value" id="stat-popular">…</dd><dd class="stat-detail" id="stat-popular-detail"></dd></div>
           <div><dt data-i18n="stats.topScore">Υψηλότερο σκορ</dt><dd class="stat-value" id="stat-score">…</dd><dd class="stat-detail" id="stat-score-detail"></dd></div>
         </dl>
         <p class="stats-status" id="stats-status" role="status"></p>
-        <a class="pixel-button is-primary" id="stats-export" href="/api/admin/bookings.csv" download data-i18n="stats.export">Εξαγωγή Ραντεβού (CSV)</a>
-      </section>
-      <section class="panel">
-        <h1 data-i18n="admin.bookings">Όλα τα ραντεβού της Luna</h1>
-        <p id="bookings-empty" data-i18n="admin.noBookings" hidden>Δεν υπάρχουν ραντεβού.</p>
-        <div class="table-wrap"><table><thead><tr><th data-i18n="admin.date">Ημερομηνία</th><th data-i18n="admin.hour">Ώρα</th><th data-i18n="admin.service">Υπηρεσία</th><th data-i18n="admin.user">Χρήστης</th><th data-i18n="admin.action">Ενέργεια</th></tr></thead><tbody id="admin-bookings"></tbody></table></div>
       </section>
       <section class="panel">
         <h2 data-i18n="admin.scores">Σκορ στο Top 10</h2>

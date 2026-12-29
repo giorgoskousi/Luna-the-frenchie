@@ -1,0 +1,86 @@
+import { addStrings } from "/js/i18n.js";
+
+addStrings({
+  "choices.calendar": ["Ημερολόγιο & Υπενθυμίσεις", "Calendar & Reminders"],
+
+  "calendar.title": ["Το ημερολόγιό μου", "My calendar"],
+  "calendar.guest": [
+    "Για να κρατάς υπενθυμίσεις πρέπει πρώτα να συνδεθείς.",
+    "Please log in to keep reminders.",
+  ],
+  "calendar.goLogin": ["Σύνδεση ή εγγραφή", "Log in or sign up"],
+  "calendar.new": ["Νέα υπενθύμιση", "New reminder"],
+  "calendar.titleField": ["Τίτλος", "Title"],
+  "calendar.category": ["Τι είναι;", "What is it?"],
+  "category.birthday": ["Γενέθλια", "Birthday"],
+  "category.doctor": ["Γιατρός", "Doctor"],
+  "category.personal": ["Προσωπικό", "Personal"],
+  "category.pet": ["Κατοικίδιο", "Pet"],
+  "calendar.day": ["Ημερομηνία", "Date"],
+  "calendar.hour": ["Ώρα ειδοποίησης", "Notification time"],
+  "calendar.note": ["Σημείωση (προαιρετική)", "Note (optional)"],
+  "calendar.yearly": ["Επανάληψη κάθε χρόνο", "Repeat every year"],
+  "calendar.save": ["Αποθήκευση", "Save"],
+  "calendar.saved": ["Η υπενθύμιση αποθηκεύτηκε! Γαβ!", "Reminder saved! Woof!"],
+  "calendar.deleted": ["Η υπενθύμιση διαγράφηκε.", "Reminder deleted."],
+  "calendar.mine": ["Οι υπενθυμίσεις μου", "My reminders"],
+  "calendar.delete": ["Διαγραφή", "Delete"],
+  "calendar.confirmDelete": ["Να διαγραφεί η υπενθύμιση;", "Delete this reminder?"],
+  "calendar.phone": ["📅 Προσθήκη στο Κινητό", "📅 Add to Phone"],
+  "calendar.lunaBirthday": ["Γενέθλια της Luna 🎂", "Luna's birthday 🎂"],
+  "calendar.everyYear": ["κάθε χρόνο", "every year"],
+  "calendar.today": ["Σήμερα!", "Today!"],
+  "calendar.titleMissing": ["Γράψε έναν τίτλο.", "Enter a title."],
+  "calendar.dayMissing": ["Διάλεξε ημερομηνία.", "Choose a date."],
+  "calendar.past": [
+    "Αυτή η ημερομηνία πέρασε. Διάλεξε άλλη ή βάλε ετήσια επανάληψη.",
+    "That date has passed. Pick another, or repeat it every year.",
+  ],
+  "calendar.bad_date": ["Η ημερομηνία δεν είναι σωστή.", "That date is not valid."],
+  "calendar.too_many": ["Έφτασες το όριο υπενθυμίσεων.", "You have reached the limit of reminders."],
+
+  "push.title": ["Ειδοποιήσεις", "Notifications"],
+  "push.text": [
+    "Οι υπενθυμίσεις έρχονται στη συσκευή σου ακόμα και με κλειστή την εφαρμογή, μέσα σε μία ώρα από την ώρα που διάλεξες (ώρα Ελλάδας).",
+    "Reminders reach your device even when the app is closed, within an hour of the time you chose (Greek time).",
+  ],
+  "push.enable": ["🔔 Ενεργοποίηση Ειδοποιήσεων", "🔔 Turn on Notifications"],
+  "push.disable": ["🔕 Απενεργοποίηση σε αυτή τη συσκευή", "🔕 Turn off on this device"],
+  "push.on": ["Οι ειδοποιήσεις είναι ενεργές σε αυτή τη συσκευή.", "Notifications are on for this device."],
+  "push.denied": [
+    "Οι ειδοποιήσεις είναι μπλοκαρισμένες. Άλλαξέ το από τις ρυθμίσεις του browser.",
+    "Notifications are blocked. Change this in your browser's settings.",
+  ],
+  "push.unsupported": ["Αυτός ο browser δεν υποστηρίζει ειδοποιήσεις.", "This browser does not support notifications."],
+  "push.install": [
+    "Σε iPhone και iPad: πρώτα «Κοινοποίηση → Προσθήκη στην οθόνη Αφετηρίας», και άνοιξε την εφαρμογή από εκεί.",
+    "On iPhone and iPad: first use “Share → Add to Home Screen”, then open the app from there.",
+  ],
+  "push.unavailable": ["Οι ειδοποιήσεις δεν έχουν ρυθμιστεί ακόμα στο site.", "Notifications are not set up on this site yet."],
+  "push.failed": ["Δεν ενεργοποιήθηκαν. Δοκίμασε ξανά.", "They could not be turned on. Please try again."],
+
+  "mail.label": ["Email για υπενθυμίσεις (προαιρετικό)", "Email for reminders (optional)"],
+  "mail.save": ["Αποθήκευση email", "Save email"],
+  "mail.invalid": ["Γράψε ένα σωστό email.", "Enter a valid email address."],
+  "mail.pending": [
+    "Σου στείλαμε σύνδεσμο. Πάτα τον για να επιβεβαιώσεις το email.",
+    "We sent you a link. Follow it to confirm your email.",
+  ],
+  "mail.confirmed": ["Το email επιβεβαιώθηκε.", "Your email is confirmed."],
+  "mail.removed": ["Δεν θα λαμβάνεις email.", "You will not receive emails."],
+  "mail.unavailable": ["Το email δεν έχει ρυθμιστεί στο site.", "Email is not set up on this site."],
+  "mail.rate_limited": ["Πολλές προσπάθειες. Δοκίμασε σε μία ώρα.", "Too many tries. Try again in an hour."],
+  "mail.confirmTitle": ["Επιβεβαίωση email", "Confirm your email"],
+  "mail.confirmButton": ["Ναι, θέλω υπενθυμίσεις εδώ", "Yes, send reminders here"],
+  "mail.bad_token": ["Ο σύνδεσμος έληξε ή δεν ισχύει πια.", "This link has expired or no longer applies."],
+
+  "luna.today": ["Γαβ! Μην ξεχάσεις, σήμερα: {items}!", "Woof! Don't forget, today: {items}!"],
+  "luna.birthday": [
+    "Γαβ γαβ! Σήμερα έχω γενέθλια! 🎂 Θέλω τούρτα, μπάλα και πολλά χάδια!",
+    "Woof woof! It's my birthday! 🎂 I want cake, a ball and lots of belly rubs!",
+  ],
+  "luna.birthdayToday": [
+    "Γαβ γαβ! Έχω γενέθλια! 🎂 Και μην ξεχάσεις, σήμερα: {items}!",
+    "Woof woof! It's my birthday! 🎂 And don't forget, today: {items}!",
+  ],
+});

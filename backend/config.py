@@ -40,6 +40,14 @@ GEMINI_API_KEY = setting("GEMINI_API_KEY")
 GEMINI_MODEL = setting("GEMINI_MODEL") or "gemini-3.5-flash-lite"
 # Without a key the weather panel answers that it is unavailable.
 WEATHER_API_KEY = setting("WEATHER_API_KEY")
-# Without a key, bookings work and the page only previews the confirmation email.
+# Without a key no reminder emails are sent.
 RESEND_API_KEY = setting("RESEND_API_KEY")
 EMAIL_FROM = setting("EMAIL_FROM") or "Luna <onboarding@resend.dev>"
+# The public address of the site, for the links in emails.
+SITE_URL = (setting("SITE_URL") or "https://naughtyluna.com").rstrip("/")
+# Keys of the push notifications (python -m backend.generate_vapid) and a contact address.
+VAPID_PUBLIC_KEY = setting("VAPID_PUBLIC_KEY")
+VAPID_PRIVATE_KEY = setting("VAPID_PRIVATE_KEY")
+VAPID_EMAIL = setting("VAPID_EMAIL")
+# The secret of the hourly check, /api/reminders/run-notifications.
+CRON_SECRET = setting("CRON_SECRET")

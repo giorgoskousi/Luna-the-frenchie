@@ -15,27 +15,6 @@ def test_login(client):
     assert client.get("/api/auth/me").json() == {"username": "Maria", "is_admin": False}
 
 
-def test_booking(user, working_day):
-    booking = {"service": "vet", "day": working_day.isoformat(), "hour": 10}
-
-    assert user.post("/api/bookings", json=booking).status_code == 201
-    assert [b["hour"] for b in user.get("/api/bookings").json()] == [10]
-
-    taken = user.post("/api/bookings", json=booking)
-    assert (taken.status_code, taken.json()["detail"]) == (409, "slot_taken")
-
-    user.cookies.clear()
-    assert user.post("/api/bookings", json=booking).status_code == 401
-
-
-def test_no_booking_on_sunday(user, sunday):
-    response = user.post(
-        "/api/bookings", json={"service": "grooming", "day": sunday.isoformat(), "hour": 10}
-    )
-    assert (response.status_code, response.json()["detail"]) == (422, "sunday")
-    assert user.get("/api/bookings").json() == []
-
-
 def test_food_calculator(client):
     dog = {"weight": 10, "age": "adult", "activity": "normal"}
     assert client.post("/api/calculator", json=dog).json() == {
@@ -98,25 +77,21 @@ def test_weather_is_cached_and_fails_safely(client, monkeypatch):
     assert (down.status_code, down.json()["detail"]) == (503, "weather_unavailable")
 
 
-def test_admin_statistics_and_csv(user, working_day):
-    user.post("/api/bookings", json={"service": "vet", "day": working_day.isoformat(), "hour": 9})
+def test_admin_statistics(user):
+    reminder = {"title": "Vet", "category": "pet", "day": "2090-05-01", "hour": 9}
+    user.post("/api/reminders", json=reminder)
     assert user.get("/api/admin/stats").status_code == 403
-    assert user.get("/api/admin/bookings.csv").status_code == 403
 
     user.post("/api/auth/login", json={"username": "admin", "password": "test-admin-password"})
     user.post("/api/space-scores", json={"score": 700})
 
     assert user.get("/api/admin/stats").json() == {
         "users": 2,
-        "bookings": 1,
-        "popular_service": {"service": "vet", "bookings": 1},
+        "reminders": 1,
+        "devices": 0,
+        "popular_category": {"category": "pet", "reminders": 1},
         "top_score": {"score": 700, "name": "admin", "game": "space"},
     }
-    export = user.get("/api/admin/bookings.csv", params={"lang": "en"})
-    assert export.headers["content-disposition"].startswith("attachment;")
-    lines = export.content.decode("utf-8-sig").splitlines()
-    assert lines[0] == "ID,Date,Time,Service,User,Status"
-    assert lines[1].endswith(f"{working_day.isoformat()},09:00,Vet,Maria,Upcoming")
 
 
 def test_frogger_has_its_own_top_10(user):
@@ -165,8 +140,9 @@ def test_an_ordinary_account_is_never_promoted(client, monkeypatch):
         assert users.find_user(db, "admin").is_admin
 
 
-def test_deleting_an_account_erases_its_data(user, working_day):
-    user.post("/api/bookings", json={"service": "vet", "day": working_day.isoformat(), "hour": 9})
+def test_deleting_an_account_erases_its_data(user):
+    user.post("/api/reminders", json={"title": "Vet", "category": "pet", "day": "2090-05-01", "hour": 9})
+    user.put("/api/reminders/email", json={"email": "maria@example.com"})
     dog = {"name": "Rex", "weight": 10, "age": "adult", "activity": "normal"}
     user.put("/api/calculator/profile", json=dog)
     for board in ("scores", "space-scores", "frogger-scores"):
@@ -182,7 +158,8 @@ def test_deleting_an_account_erases_its_data(user, working_day):
 
     # The freed name and id go to someone new, whom the old session must not reach.
     user.post("/api/auth/register", json={"username": "Maria", "password": "password123"})
-    assert user.get("/api/bookings").json() == []
+    assert [r["builtin"] for r in user.get("/api/reminders").json()] == [True]  # only Luna's birthday
+    assert user.get("/api/reminders/email").json()["email"] == ""
     assert user.get("/api/calculator/profile").json() == {"dog": None}
     user.cookies.clear()
     user.cookies.set("session", old_session)

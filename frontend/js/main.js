@@ -7,6 +7,7 @@ import { initFacts } from "/js/facts.js";
 import { initTour } from "/js/tour.js";
 import { initPet } from "/js/pet.js";
 import { initCalculator } from "/js/calculator.js";
+import { openingLine } from "/js/today.js";
 
 const LETTER_MS = 45;
 const MOUTH_MS = 150;
@@ -95,7 +96,7 @@ document.querySelectorAll("[data-topic]").forEach((button) => {
     });
     if (panels[topic]) panels[topic].open();
     else if (topic === "game") playGame();
-    else if (topic === "booking") location.assign("/bookings.html");
+    else if (topic === "calendar") location.assign("/calendar.html");
   });
 });
 
@@ -119,8 +120,11 @@ onLangChange(() => {
 });
 
 // Waits to know who is visiting, so only one greeting is typed.
-userReady.then((user) => {
+userReady.then(async (user) => {
+  const today = await openingLine(user);
   if (currentKey) return; // the visitor has already chosen something
-  if (user) say("luna.welcomeBack", () => ({ name: user.username }));
+  // Today's reminders and Luna's birthday come before any greeting.
+  if (today) say(...today);
+  else if (user) say("luna.welcomeBack", () => ({ name: user.username }));
   else say("luna.welcome");
 });

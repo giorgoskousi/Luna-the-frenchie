@@ -2,7 +2,7 @@ import { userReady } from "/js/account.js";
 import { api } from "/js/api.js";
 import { onLangChange, t } from "/js/i18n.js";
 
-const NEXT_PAGES = ["/bookings.html", "/admin.html", "/privacy.html"]; // never redirect anywhere else
+const NEXT_PAGES = ["/calendar.html", "/admin.html", "/privacy.html"]; // never redirect anywhere else
 
 const form = document.getElementById("auth-form");
 const username = document.getElementById("username");

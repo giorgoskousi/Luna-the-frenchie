@@ -13,8 +13,8 @@ addStrings({
     "Top right you pick Retro or Space Mode: a futuristic dark mode, with me in a space helmet!",
   ],
   "luna.tour.3": [
-    "Έχουμε 3 παιχνίδια με Top 10, ραντεβού φροντίδας και Υπολογιστή Τροφής & Νερού!",
-    "There are 3 games with a Top 10, care appointments and a Food & Water Calculator!",
+    "Έχουμε 3 παιχνίδια με Top 10, Ημερολόγιο με υπενθυμίσεις και Υπολογιστή Τροφής & Νερού!",
+    "There are 3 games with a Top 10, a reminder calendar and a Food & Water Calculator!",
   ],
   "luna.tour.4": [
     "Ρώτα με στο AI Chat ό,τι θες για ζώα, ή μάθε τον πραγματικό καιρό σε όποια πόλη θέλεις!",

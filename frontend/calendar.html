@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="calendar.title">Το ημερολόγιό μου</title>
+  <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#8ecfe3">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Luna">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <script src="/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/game.css">
+  <link rel="stylesheet" href="/css/lang.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <link rel="stylesheet" href="/css/date-field.css">
+  <link rel="stylesheet" href="/css/reminders.css">
+  <link rel="stylesheet" href="/css/space-theme.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <link rel="stylesheet" href="/css/footer.css">
+  <script type="module" src="/js/date-field.js"></script>
+  <script type="module" src="/js/reminders.js"></script>
+  <script type="module" src="/js/theme.js"></script>
+  <script type="module" src="/js/pwa.js"></script>
+  <script type="module" src="/js/footer.js"></script>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <nav class="account" id="account" data-i18n-aria-label="nav.label" aria-label="Λογαριασμός"></nav>
+      <div class="lang-switch" role="group" aria-label="Γλώσσα" data-i18n-aria-label="lang.label">
+        <button type="button" data-lang="el" lang="el" aria-pressed="true">GR</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+
+    <section class="panel" id="confirm-panel" hidden>
+      <h2 data-i18n="mail.confirmTitle">Επιβεβαίωση email</h2>
+      <button type="button" class="pixel-button is-primary" id="confirm-button" data-i18n="mail.confirmButton">Ναι, θέλω υπενθυμίσεις εδώ</button>
+      <p class="message" id="confirm-message" role="status"></p>
+    </section>
+
+    <section class="panel">
+      <h1 data-i18n="calendar.title">Το ημερολόγιό μου</h1>
+      <div id="calendar-guest" hidden>
+        <p data-i18n="calendar.guest">Για να κρατάς υπενθυμίσεις πρέπει πρώτα να συνδεθείς.</p>
+        <a class="pixel-button is-primary" href="/login.html?next=/calendar.html" data-i18n="calendar.goLogin">Σύνδεση ή εγγραφή</a>
+      </div>
+      <div id="calendar-member" hidden>
+        <h2 data-i18n="calendar.new">Νέα υπενθύμιση</h2>
+        <form id="reminder-form" novalidate>
+          <label class="field"><span data-i18n="calendar.titleField">Τίτλος</span>
+            <input type="text" name="title" maxlength="80" autocomplete="off"></label>
+          <fieldset class="categories">
+            <legend data-i18n="calendar.category">Τι είναι;</legend>
+            <label><input type="radio" name="category" value="birthday"> <span aria-hidden="true">🎂</span> <span data-i18n="category.birthday">Γενέθλια</span></label>
+            <label><input type="radio" name="category" value="doctor"> <span aria-hidden="true">🩺</span> <span data-i18n="category.doctor">Γιατρός</span></label>
+            <label><input type="radio" name="category" value="personal" checked> <span aria-hidden="true">⭐</span> <span data-i18n="category.personal">Προσωπικό</span></label>
+            <label><input type="radio" name="category" value="pet"> <span aria-hidden="true">🐾</span> <span data-i18n="category.pet">Κατοικίδιο</span></label>
+          </fieldset>
+          <div class="two-fields">
+            <label class="field"><span data-i18n="calendar.day">Ημερομηνία</span>
+              <span class="date-field"><input type="date" name="day" min="1900-01-01" max="2100-12-31"><span class="date-text" aria-hidden="true"></span></span></label>
+            <label class="field"><span data-i18n="calendar.hour">Ώρα ειδοποίησης</span>
+              <select name="hour"></select></label>
+          </div>
+          <label class="field"><span data-i18n="calendar.note">Σημείωση (προαιρετική)</span>
+            <textarea name="note" maxlength="500"></textarea></label>
+          <label class="check"><input type="checkbox" name="yearly"> <span data-i18n="calendar.yearly">Επανάληψη κάθε χρόνο</span></label>
+          <button type="submit" class="pixel-button is-primary" id="reminder-save" data-i18n="calendar.save">Αποθήκευση</button>
+          <p class="message" id="reminder-message" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" id="calendar-list" hidden>
+      <h2 data-i18n="calendar.mine">Οι υπενθυμίσεις μου</h2>
+      <ul class="reminder-list" id="reminder-list"></ul>
+    </section>
+
+    <section class="panel" id="calendar-notify" hidden>
+      <h2 data-i18n="push.title">Ειδοποιήσεις</h2>
+      <p data-i18n="push.text">Οι υπενθυμίσεις έρχονται στη συσκευή σου ακόμα και με κλειστή την εφαρμογή, μέσα σε μία ώρα από την ώρα που διάλεξες (ώρα Ελλάδας).</p>
+      <button type="button" class="pixel-button is-primary" id="push-button" data-i18n="push.enable" hidden>🔔 Ενεργοποίηση Ειδοποιήσεων</button>
+      <p id="push-message" role="status"></p>
+      <form id="mail-form" novalidate>
+        <label class="field"><span data-i18n="mail.label">Email για υπενθυμίσεις (προαιρετικό)</span>
+          <input type="email" id="mail-input" maxlength="254" autocomplete="email" spellcheck="false"></label>
+        <button type="submit" class="pixel-button" data-i18n="mail.save">Αποθήκευση email</button>
+        <p class="message" id="mail-message" role="status"></p>
+      </form>
+    </section>
+
+    <footer class="site-footer" data-i18n-aria-label="footer.label" aria-label="Σύνδεσμοι σελίδας">
+      <a href="/privacy.html" data-i18n="footer.privacy">Πολιτική Απορρήτου</a>
+      <a href="/privacy.html#delete" id="footer-delete" data-i18n="footer.delete" hidden>Διαγραφή Λογαριασμού</a>
+    </footer>
+  </main>
+</body>
+</html>

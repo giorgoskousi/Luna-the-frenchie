@@ -1,4 +1,5 @@
 import { addStrings } from "/js/i18n.js";
+import "/js/strings/reminders.js";
 
 addStrings({
   "page.description": [
@@ -9,7 +10,6 @@ addStrings({
   "choices.label": ["Επιλογές", "Choices"],
   "choices.about": ["Πες μου για το site", "Tell me about the site"],
   "choices.game": ["Παιχνίδια", "Games"],
-  "choices.booking": ["Κλείσε ραντεβού της Luna", "Book Luna's Appointment"],
   "luna.welcome": [
     "Γαβ! Καλώς ήρθες! Είμαι η Luna, η ξεναγός σου. Τι θέλεις να κάνουμε;",
     "Woof! Welcome! I'm Luna, your guide. What would you like to do?",

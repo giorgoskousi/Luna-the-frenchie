@@ -1,0 +1,25 @@
+/* Luna breathes while she sits, in both themes. The whole .mascot moves, so the two mouth
+   frames inside it stay aligned while she talks. */
+.mascot {
+  transform-origin: bottom center;
+  animation: breathing 3s ease-in-out infinite;
+}
+
+/* The artwork has about 7.3% of empty space under her paws, so stretching from the bottom
+   edge would lift them by 2% of that (0.15%). The same amount down keeps them planted. */
+@keyframes breathing {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+
+  50% {
+    transform: translateY(0.15%) scaleY(1.02);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot {
+    animation: none;
+  }
+}

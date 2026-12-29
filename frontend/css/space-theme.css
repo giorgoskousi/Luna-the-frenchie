@@ -1,0 +1,98 @@
+/* Theme switch, and what the Space theme needs beyond its palette in theme.css.
+   Loaded after every other stylesheet. */
+.theme-switch {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.theme-switch:hover {
+  background: var(--coral);
+}
+
+.theme-switch:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+/* ---------- Space background ---------- */
+
+:root[data-theme="space"] {
+  color-scheme: dark;
+  background: var(--cream);
+}
+
+:root[data-theme="space"] body {
+  min-height: 100vh;
+  background: transparent;
+}
+
+/* Stars: a few dots per tile, in tiles of different sizes so no pattern shows. */
+:root[data-theme="space"] body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -2;
+  background:
+    radial-gradient(1px 1px at 20px 30px, var(--star), transparent 100%) 0 0 / 130px 170px,
+    radial-gradient(1px 1px at 90px 120px, var(--star), transparent 100%) 0 0 / 190px 210px,
+    radial-gradient(2px 2px at 150px 60px, var(--star), transparent 100%) 0 0 / 310px 270px,
+    radial-gradient(2px 2px at 60px 200px, var(--neon-blue), transparent 100%) 0 0 / 370px 330px,
+    radial-gradient(ellipse at 15% 20%, var(--nebula-purple), transparent 55%),
+    radial-gradient(ellipse at 85% 75%, var(--nebula-blue), transparent 55%),
+    var(--cream);
+}
+
+/* No sky, clouds or grass in space. */
+:root[data-theme="space"] .scene {
+  background: transparent;
+}
+
+:root[data-theme="space"] .scene::before,
+:root[data-theme="space"] .scene::after,
+:root[data-theme="space"] .conversation::before {
+  display: none;
+}
+
+/* ---------- Glass cards ---------- */
+
+:root[data-theme="space"] :is(.bubble, .choices button, .weather, .chat, .calculator, .panel,
+  .lang-switch, .theme-switch, .account a, .account button) {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
+:root[data-theme="space"] :is(.weather, .chat, .calculator, .panel, .service-card) {
+  border: 1px solid var(--line);
+}
+
+:root[data-theme="space"] :is(.choices button:hover, .choices button:focus-visible) {
+  background: var(--coral);
+}
+
+/* These float over other content or open their own list, so they cannot be see-through. */
+:root[data-theme="space"] :is(.game, .stage-panel, select option) {
+  background: var(--solid);
+}
+
+:root[data-theme="space"] .game {
+  border: 1px solid var(--neon-purple);
+}
+
+:root[data-theme="space"] .stage-panel .form-error {
+  color: var(--error);
+}
+
+/* Room for the extra button in the top bar on narrow screens. */
+@media (max-width: 520px) {
+  .scene {
+    padding-top: 172px;
+  }
+}

@@ -1,0 +1,40 @@
+/* The four-way pad of Luna Frogger. Loaded after touch-controls.css. */
+.touch-controls:not([data-game="frogger"]) :is(.is-up, .is-down),
+.touch-controls[data-game="frogger"] .touch-action {
+  display: none;
+}
+
+@media (any-pointer: coarse) {
+  .touch-controls[data-game="frogger"] {
+    justify-content: center;
+  }
+
+  .touch-controls[data-game="frogger"] .touch-move {
+    display: grid;
+    grid-template-columns: repeat(3, 76px);
+    grid-template-rows: repeat(3, 60px);
+    grid-template-areas:
+      ". up ."
+      "left . right"
+      ". down .";
+    gap: 4px;
+  }
+
+  .touch-controls[data-game="frogger"] .touch-button {
+    min-width: 0;
+    height: 60px;
+  }
+
+  .touch-controls[data-game="frogger"] .is-up { grid-area: up; }
+  .touch-controls[data-game="frogger"] .is-down { grid-area: down; }
+  .touch-controls[data-game="frogger"] .is-left { grid-area: left; }
+  .touch-controls[data-game="frogger"] .is-right { grid-area: right; }
+}
+
+/* Landscape: the pad stands beside the canvas, a little narrower. */
+@media (any-pointer: coarse) and (orientation: landscape) {
+  .touch-controls[data-game="frogger"] .touch-move {
+    grid-template-columns: repeat(3, 60px);
+    align-self: center;
+  }
+}

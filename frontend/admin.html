@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title data-i18n="admin.title">Διαχείριση</title>
+  <link rel="icon" type="image/png" href="/assets/images/favicon.png">
+  <link rel="manifest" href="/manifest.json">
+  <meta name="theme-color" content="#8ecfe3">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Luna">
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+  <script src="/js/theme-init.js"></script>
+  <link rel="stylesheet" href="/css/theme.css">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/game.css">
+  <link rel="stylesheet" href="/css/lang.css">
+  <link rel="stylesheet" href="/css/account.css">
+  <link rel="stylesheet" href="/css/pages.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <link rel="stylesheet" href="/css/analytics.css">
+  <link rel="stylesheet" href="/css/space-theme.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+  <script type="module" src="/js/admin.js"></script>
+  <script type="module" src="/js/analytics.js"></script>
+  <script type="module" src="/js/theme.js"></script>
+  <script type="module" src="/js/pwa.js"></script>
+</head>
+<body>
+  <main class="page">
+    <div class="topbar">
+      <nav class="account" id="account" data-i18n-aria-label="nav.label" aria-label="Λογαριασμός"></nav>
+      <div class="lang-switch" role="group" aria-label="Γλώσσα" data-i18n-aria-label="lang.label">
+        <button type="button" data-lang="el" lang="el" aria-pressed="true">GR</button>
+        <button type="button" data-lang="en" lang="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+
+    <section class="panel" id="admin-denied" hidden>
+      <h1 data-i18n="admin.title">Διαχείριση</h1>
+      <p data-i18n="admin.denied">Η σελίδα είναι μόνο για τον διαχειριστή.</p>
+      <a class="pixel-button is-primary" href="/login.html?next=/admin.html" data-i18n="admin.login">Σύνδεση διαχειριστή</a>
+    </section>
+    <div id="admin-content" hidden>
+      <p class="message" id="admin-message" role="alert"></p>
+      <section class="panel">
+        <h2 data-i18n="stats.title">Στατιστικά</h2>
+        <dl class="stats">
+          <div><dt data-i18n="stats.users">Χρήστες</dt><dd class="stat-value" id="stat-users">…</dd></div>
+          <div><dt data-i18n="stats.bookings">Ραντεβού</dt><dd class="stat-value" id="stat-bookings">…</dd></div>
+          <div><dt data-i18n="stats.popular">Δημοφιλέστερη υπηρεσία</dt><dd class="stat-value" id="stat-popular">…</dd><dd class="stat-detail" id="stat-popular-detail"></dd></div>
+          <div><dt data-i18n="stats.topScore">Υψηλότερο σκορ</dt><dd class="stat-value" id="stat-score">…</dd><dd class="stat-detail" id="stat-score-detail"></dd></div>
+        </dl>
+        <p class="stats-status" id="stats-status" role="status"></p>
+        <a class="pixel-button is-primary" id="stats-export" href="/api/admin/bookings.csv" download data-i18n="stats.export">Εξαγωγή Ραντεβού (CSV)</a>
+      </section>
+      <section class="panel">
+        <h1 data-i18n="admin.bookings">Όλα τα ραντεβού της Luna</h1>
+        <p id="bookings-empty" data-i18n="admin.noBookings" hidden>Δεν υπάρχουν ραντεβού.</p>
+        <div class="table-wrap"><table><thead><tr><th data-i18n="admin.date">Ημερομηνία</th><th data-i18n="admin.hour">Ώρα</th><th data-i18n="admin.service">Υπηρεσία</th><th data-i18n="admin.user">Χρήστης</th><th data-i18n="admin.action">Ενέργεια</th></tr></thead><tbody id="admin-bookings"></tbody></table></div>
+      </section>
+      <section class="panel">
+        <h2 data-i18n="admin.scores">Σκορ στο Top 10</h2>
+        <p id="scores-empty" data-i18n="admin.noScores" hidden>Δεν υπάρχουν σκορ.</p>
+        <div class="table-wrap"><table><thead><tr><th data-i18n="admin.rank">Θέση</th><th data-i18n="admin.name">Όνομα</th><th data-i18n="admin.score">Σκορ</th><th data-i18n="admin.action">Ενέργεια</th></tr></thead><tbody id="admin-scores"></tbody></table></div>
+      </section>
+      <section class="panel">
+        <h2 data-i18n="admin.spaceScores">Σκορ στο Top 10 του Space Invaders</h2>
+        <p id="space-scores-empty" data-i18n="admin.noScores" hidden>Δεν υπάρχουν σκορ.</p>
+        <div class="table-wrap"><table><thead><tr><th data-i18n="admin.rank">Θέση</th><th data-i18n="admin.name">Όνομα</th><th data-i18n="admin.score">Σκορ</th><th data-i18n="admin.action">Ενέργεια</th></tr></thead><tbody id="admin-space-scores"></tbody></table></div>
+      </section>
+      <section class="panel">
+        <h2 data-i18n="admin.froggerScores">Σκορ στο Top 10 του Luna Frogger</h2>
+        <p id="frogger-scores-empty" data-i18n="admin.noScores" hidden>Δεν υπάρχουν σκορ.</p>
+        <div class="table-wrap"><table><thead><tr><th data-i18n="admin.rank">Θέση</th><th data-i18n="admin.name">Όνομα</th><th data-i18n="admin.score">Σκορ</th><th data-i18n="admin.action">Ενέργεια</th></tr></thead><tbody id="admin-frogger-scores"></tbody></table></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

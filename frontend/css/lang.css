@@ -1,0 +1,41 @@
+.lang-switch {
+  display: flex;
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--shadow-soft);
+  padding: 3px;
+}
+
+.lang-switch button {
+  min-width: 44px;
+  min-height: 38px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.lang-switch button[aria-pressed="true"] {
+  background: var(--green);
+  color: var(--ink);
+}
+
+.lang-switch button:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 5px;
+}
+
+/* Keep the page content clear of the switch. */
+.scene {
+  padding-top: 72px;
+}
+
+@media (max-width: 760px) {
+  .scene {
+    padding-top: 68px;
+  }
+}

@@ -1,0 +1,44 @@
+.date-field {
+  position: relative;
+  display: block;
+}
+
+/* The pixel font is hard to read in a date. */
+.page .date-field input[type="date"],
+.date-text {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+  font-size: 18px;
+  letter-spacing: 1px;
+}
+
+.date-text {
+  display: none;
+}
+
+/* Only where the browser's own text can be hidden; elsewhere it stays as it is. */
+@supports selector(::-webkit-datetime-edit) {
+  .date-text {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    display: block;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .date-text.is-empty {
+    color: var(--muted);
+  }
+
+  .date-field input::-webkit-datetime-edit {
+    opacity: 0;
+  }
+
+  .date-field.is-typing input::-webkit-datetime-edit {
+    opacity: 1;
+  }
+
+  .date-field.is-typing .date-text {
+    display: none;
+  }
+}

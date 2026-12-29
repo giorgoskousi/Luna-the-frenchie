@@ -1,0 +1,230 @@
+/* Phones, tablets and the installed app. Loaded after every other stylesheet. */
+
+/* ---------- Top bar and notches ---------- */
+
+/* --bar is the room the account links and switches need. */
+.scene {
+  --bar: 72px;
+  padding-top: calc(var(--bar) + env(safe-area-inset-top, 0px));
+  padding-right: max(40px, env(safe-area-inset-right, 0px));
+  padding-left: max(40px, env(safe-area-inset-left, 0px));
+}
+
+.scene > .topbar {
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: max(16px, env(safe-area-inset-right, 0px));
+  left: max(16px, env(safe-area-inset-left, 0px));
+}
+
+.page {
+  padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px))
+    calc(48px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+}
+
+@media (max-width: 760px) {
+  .scene {
+    --bar: 68px;
+    padding-right: max(20px, env(safe-area-inset-right, 0px));
+    padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
+    padding-left: max(20px, env(safe-area-inset-left, 0px));
+  }
+}
+
+@media (max-width: 520px) {
+  .scene {
+    --bar: 172px;
+  }
+
+  .panel {
+    padding: 18px;
+  }
+}
+
+/* ---------- Tablets, portrait: Luna above a centred column ---------- */
+
+@media (min-width: 600px) and (max-width: 1100px) and (orientation: portrait) {
+  .scene {
+    --px: 5px;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mascot {
+    width: min(52vw, 34vh);
+    margin: 0 0 12px -4%;
+  }
+
+  .conversation {
+    position: relative;
+    flex: none;
+    width: min(100%, 640px);
+    align-self: center;
+    margin: 0;
+  }
+
+  .scene::before {
+    display: none;
+  }
+
+  .conversation::before {
+    display: block;
+    inset: -48px -100vw auto;
+    height: 200vh;
+  }
+
+  .bubble {
+    padding: 24px;
+  }
+
+  .bubble-text {
+    min-height: 7em;
+    font-size: 15px;
+  }
+
+  .bubble-tail {
+    right: auto;
+    bottom: 100%;
+    left: 34%;
+    transform: rotate(90deg);
+  }
+
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .choices button {
+    padding: 14px 12px 14px 40px;
+    font-size: 12px;
+  }
+
+  .choices button::before {
+    left: 16px;
+  }
+
+  .services {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  }
+}
+
+/* ---------- Tablets, landscape: side by side, buttons in two columns ---------- */
+
+@media (min-width: 761px) and (max-width: 1400px) and (orientation: landscape) and (any-pointer: coarse) {
+  .scene {
+    padding-bottom: calc(5vh + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mascot {
+    width: min(40vw, 62vh);
+  }
+
+  .bubble-text {
+    font-size: 14px;
+  }
+
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 24px;
+  }
+
+  .choices button {
+    padding: 14px 10px 14px 38px;
+    font-size: 11px;
+  }
+
+  .choices button::before {
+    left: 15px;
+  }
+}
+
+/* ---------- Phones, landscape: short and wide ---------- */
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .scene {
+    --bar: 68px;
+    --px: 3px;
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mascot {
+    position: sticky; /* stays in view while the panels are scrolled */
+    bottom: 16px;
+    width: min(34vw, 66vh);
+    margin: 0 -2% 0 -4%;
+  }
+
+  .conversation {
+    position: static;
+    flex: 1 1 0;
+    max-width: 580px;
+    align-self: flex-end;
+    margin: 0;
+  }
+
+  .scene::before {
+    display: block;
+    height: 22vh;
+  }
+
+  .conversation::before {
+    display: none;
+  }
+
+  .bubble {
+    padding: 14px;
+  }
+
+  .bubble-text {
+    min-height: 5.4em;
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  .bubble-tail {
+    right: 100%;
+    bottom: 24px;
+    left: auto;
+    transform: none;
+  }
+
+  .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .choices button {
+    min-height: 44px;
+    padding: 8px 8px 8px 30px;
+    font-size: 10px;
+  }
+
+  .choices button::before {
+    left: 10px;
+  }
+}
+
+/* ---------- Touch screens ---------- */
+
+@media (any-pointer: coarse) {
+  /* Under 16px, iOS zooms into a field when it is tapped. */
+  .calculator input,
+  .calculator select,
+  .chat input,
+  .weather input,
+  .email-field input {
+    font-size: 16px;
+  }
+
+  .lang-switch button,
+  .tour-controls button {
+    min-height: 44px;
+  }
+}

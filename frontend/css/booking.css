@@ -1,0 +1,160 @@
+/* Step-by-step booking: service cards, then date, then time. */
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+legend {
+  margin-bottom: 14px;
+  padding: 0;
+  font-size: 14px;
+}
+
+.step {
+  margin-top: 28px;
+  animation: reveal 0.35s ease-out;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step {
+    animation: none;
+  }
+}
+
+.services,
+.slots {
+  display: grid;
+  gap: 14px;
+}
+
+.services {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+}
+
+.service-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: start;
+  gap: 8px 16px;
+  padding: 20px;
+  border: 3px solid var(--sand-line);
+  border-radius: var(--radius);
+  background: var(--sand);
+  box-shadow: var(--shadow-soft);
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.service-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--coral);
+  box-shadow: var(--shadow);
+}
+
+.service-card:has(:checked) {
+  border-color: var(--green);
+  background: var(--green-soft);
+  box-shadow: 0 0 0 3px var(--green), var(--shadow);
+}
+
+.service-card:has(:focus-visible) {
+  outline: 2px solid var(--line);
+  outline-offset: 3px;
+}
+
+/* Hidden to the eye; the whole card is the control. */
+.service-card input {
+  position: absolute;
+  opacity: 0;
+}
+
+.service-icon {
+  grid-row: span 3;
+}
+
+.service-name {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.service-text {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.9;
+}
+
+.service-time {
+  justify-self: start;
+  padding: 2px 8px;
+  border-radius: 20px;
+  background: var(--paper);
+  font-size: 10px;
+}
+
+.slots {
+  margin-bottom: 20px;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+}
+
+.slot {
+  min-height: 52px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--shadow-soft);
+  font: inherit;
+  cursor: pointer;
+}
+
+.slot small {
+  display: block;
+  font-size: 9px;
+}
+
+.slot[aria-pressed="true"] {
+  border-color: var(--green);
+  background: var(--green);
+}
+
+.slot:not(:disabled):hover {
+  border-color: var(--green);
+}
+
+.slot:disabled {
+  border-style: dashed;
+  background: var(--cream);
+  color: var(--muted);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.my-bookings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.my-bookings li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-top: 2px solid var(--line);
+}
+
+.is-past {
+  color: var(--muted);
+}

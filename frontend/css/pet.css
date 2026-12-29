@@ -1,0 +1,54 @@
+/* Petting Luna. Loaded after breathing.css, whose animation pauses while she wiggles. */
+
+/* The picture has wide empty sides, so only the area over the dog can be clicked. */
+.mascot {
+  pointer-events: none;
+}
+
+.mascot-pet {
+  position: absolute;
+  inset: 10% 21% 7%;
+  z-index: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 45%;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mascot-pet:focus-visible {
+  outline: 3px dashed var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mascot.is-happy {
+    animation: happy 0.5s ease-in-out;
+  }
+}
+
+/* Turns and stretches around her feet. The small translateY cancels the lift that the
+   empty 7.3% under her paws would otherwise give (see breathing.css). */
+@keyframes happy {
+  0%,
+  100% {
+    transform: none;
+  }
+
+  20% {
+    transform: translateY(-0.37%) rotate(-4deg) scaleY(0.95);
+  }
+
+  45% {
+    transform: translateY(0.44%) rotate(4deg) scaleY(1.06);
+  }
+
+  70% {
+    transform: translateY(-0.15%) rotate(-2deg) scaleY(0.98);
+  }
+
+  85% {
+    transform: rotate(1deg);
+  }
+}

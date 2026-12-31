@@ -15,6 +15,7 @@ const SOUNDS := {
 }
 const MUSIC := {
 	"menu": "res://assets/sounds/bgm_menu.ogg",
+	"menu_space": "res://assets/sounds/bgm_menu_space.ogg",
 	"arcade": "res://assets/sounds/bgm_arcade.ogg",
 	"space": "res://assets/sounds/bgm_space.ogg",
 	"arcade_space": "res://assets/sounds/bgm_arcade_space.ogg",
@@ -24,9 +25,11 @@ const SCREEN_MUSIC := {
 	"game_run_luna": "arcade", "game_frogger": "arcade", "game_catch": "arcade",
 	"game_space_invaders": "space",
 }
-## In Space mode a game plays the space tune, apart from these.
+## In Space mode the menu's tune turns into its synth version, and a game plays the space tune,
+## apart from these.
 const SPACE_MODE_MUSIC := {
 	"game_run_luna": "arcade_space", "game_catch": "arcade_space", "game_frogger": "arcade",
+	"game_memory": "menu_space",
 }
 # The normal levels, with the volume bars at LocalStore.DEFAULT_VOLUME.
 const MUSIC_DB := -6.0
@@ -41,6 +44,7 @@ var _players := {}
 var _music := {}  # tune -> its player
 var _fades := {}  # tune -> its running tween
 var _tune := "menu"  # the one the open screen asks for
+var _screen := "main_menu"  # the open screen
 
 
 func _ready() -> void:
@@ -60,6 +64,7 @@ func _ready() -> void:
 		_music[tune] = player
 	get_tree().node_added.connect(_on_node_added)
 	LocalStore.music_changed.connect(func(_on: bool) -> void: _update_music())
+	LocalStore.theme_changed.connect(func(_theme: String) -> void: play_screen_music(_screen))
 	# The first screen is already in the tree by now, and node_added will not report it.
 	_adopt(get_tree().root)
 	LocalStore.sound_changed.connect(_on_sound_changed)
@@ -117,15 +122,19 @@ func _adopt(node: Node) -> void:
 
 ## Starts the tune of a screen, named like its scene file.
 func play_screen_music(screen: String) -> void:
+	_screen = screen
 	_tune = music_for(screen)
 	_update_music.call_deferred()
 
 
 ## The tune of a screen, by the name of its scene file.
 func music_for(screen: String) -> String:
-	if LocalStore.theme == "space" and screen.begins_with("game_"):
+	var tune: String = SCREEN_MUSIC.get(screen, "menu")
+	if LocalStore.theme != "space":
+		return tune
+	if screen.begins_with("game_"):
 		return SPACE_MODE_MUSIC.get(screen, "space")
-	return SCREEN_MUSIC.get(screen, "menu")
+	return "menu_space" if tune == "menu" else tune
 
 
 ## Fades to the wanted tune; the same one just carries on.

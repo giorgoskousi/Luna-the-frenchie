@@ -22,8 +22,9 @@ Godot 4.8 (GDScript), renderer Mobile, Android κινητά και tablets. Βά
 - **Ήχοι:** μόνο μέσω του Autoload `AudioManager` (`play("όνομα")`). Τα κουμπιά κάνουν κλικ μόνα τους· όποιο έχει
   δικό του ήχο παίρνει `set_meta(AudioManager.SILENT, true)`. Τα εφέ (`.wav`) και η μουσική (`.ogg`) φτιάχνονται με το
   `tools/make_sounds.py`. Η μουσική μένει Ogg με `loop`: με `.wav` loop η εφαρμογή έκλεινε στο Android.
-- **Μουσική:** ο `AudioManager` αλλάζει μόνος του κομμάτι ανά οθόνη (`SCREEN_MUSIC`)· σε Space Mode τα παιχνίδια
-  παίζουν το διαστημικό, εκτός από τις εξαιρέσεις του `SPACE_MODE_MUSIC` (Frogger, Runner, Catch). Εντάσεις: `MUSIC_DB`, `SFX_DB` (η κανονική, στο 70% της μπάρας)· ο χρήστης τις
+- **Μουσική:** ο `AudioManager` αλλάζει μόνος του κομμάτι ανά οθόνη (`SCREEN_MUSIC`)· σε Space Mode η μουσική του
+  μενού γίνεται `bgm_menu_space` και τα παιχνίδια παίζουν το διαστημικό, εκτός από τις εξαιρέσεις του
+  `SPACE_MODE_MUSIC` (Frogger, Runner, Catch, Memory). Εντάσεις: `MUSIC_DB`, `SFX_DB` (η κανονική, στο 70% της μπάρας)· ο χρήστης τις
   αλλάζει (ως +5 dB στο 100%) από το ⚙️ (`scenes/sound_panel.tscn`). Νέα οθόνη χωρίς εγγραφή παίρνει τη μουσική του μενού.
 - **Απαντήσεις του server:** ό,τι διαβάζει μια οθόνη από το `reply.data` δηλώνεται ως σχήμα στο `api_client.gd`
   (`WEATHER`, `TOP` κ.λπ.), ώστε μια απρόσμενη απάντηση να γίνεται `server_error`.

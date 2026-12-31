@@ -137,14 +137,30 @@ def song(bpm, voices, drums=(), echo=0.0):
     return loop
 
 
-def bgm_menu():
-    """Soft and cheerful: C, Am, F, G."""
+def menu_parts():
+    """The tune of the menu: its melody and bass, shared by both versions."""
     melody = line("E5 G5 C6 G5  A5:1.5 G5:0.5 E5:2  F5 A5 C6 A5  G5:3 -  "
                   "E5 G5 C6 G5  A5:1.5 B5:0.5 C6:2  A5 F5 D5 F5  E5:1.5 D5:0.5 C5:2")
     bass = line("C3 G3 C3 G3  A2 E3 A2 E3  F2 C3 F2 C3  G2 D3 G2 D3  "
                 "C3 G3 C3 G3  A2 E3 A2 E3  F2 C3 G2 D3  C3 G3 C3:2")
+    return melody, bass
+
+
+def bgm_menu():
+    """Soft and cheerful: C, Am, F, G."""
+    melody, bass = menu_parts()
     return song(112, [(melody, dict(duty=0.25, volume=0.2, fade=0.6)),
                       (bass, dict(shape="triangle", volume=0.24, fade=0.5))])
+
+
+def bgm_menu_space():
+    """The same notes and pace as bgm_menu, in a synth voice: a thin wobbling lead doubled
+    slightly off pitch, a soft square bass and an echo."""
+    melody, bass = menu_parts()
+    lead = dict(duty=0.125, fade=0.6, vibrato=0.012)
+    return song(112, [(melody, dict(lead, volume=0.13)),
+                      (melody, dict(lead, volume=0.08, detune=1.008)),
+                      (bass, dict(duty=0.25, volume=0.09, fade=0.7))], echo=0.35)
 
 
 def arcade_parts():
@@ -192,7 +208,7 @@ def bgm_space():
                      (bass, dict(shape="triangle", volume=0.2, fade=0.3))], echo=0.35)
 
 
-SOUNDS.update({"bgm_menu": bgm_menu, "bgm_arcade": bgm_arcade,
+SOUNDS.update({"bgm_menu": bgm_menu, "bgm_menu_space": bgm_menu_space, "bgm_arcade": bgm_arcade,
                "bgm_arcade_space": bgm_arcade_space, "bgm_space": bgm_space})
 
 

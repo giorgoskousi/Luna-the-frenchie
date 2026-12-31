@@ -27,10 +27,10 @@ There is no website: the server answers only under `/api/`.
   offers both.
 - **8-bit sounds** for buttons, Luna's bark and the games, with their own switch and volume bar. A reminder's
   alarm is heard even when sounds are off.
-- **Chiptune music** in four loops: a gentle one for the menu, the tools and Luna Memory, a lively one for the action
-  games and a floating one for the invaders (and for Luna Memory in Space mode). In Space mode "Run, Luna!" and
-  "Luna Catch!" play a synth version of the lively tune; "Luna Frogger" keeps the original. It has its own
-  switch and volume bar.
+- **Chiptune music** in five loops: a gentle one for the menu, the tools and Luna Memory, a lively one for the action
+  games and a floating one for the invaders. In Space mode the menu, the tools and Luna Memory play a synth version of
+  the gentle one, "Run, Luna!" and "Luna Catch!" a synth version of the lively one, and "Luna Frogger" keeps the
+  original. It has its own switch and volume bar.
 - **Sound settings:** the ⚙️ button on the home screen opens a window with music and effects, each with on/off and a
   0-100% volume bar. The bars start at 70%, the normal level; 100% is a little louder (+5 dB). The choices are saved.
 - **Greek and English**, **Retro / Space** themes, portrait and landscape. One button on the home screen switches

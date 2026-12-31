@@ -1,6 +1,9 @@
 import { api } from "/js/api.js";
 import "/js/strings/chat.js";
 
+// The server takes this many earlier messages, so that follow-up questions make sense.
+const HISTORY_MAX = 6;
+
 const ERROR_LINES = {
   rate_limited: "rateLimited",
   quota_exceeded: "quota",
@@ -18,6 +21,7 @@ export function initChat(say) {
   const bubble = document.getElementById("bubble");
 
   let latestRequest = 0;
+  let history = []; // kept until the page is closed, never saved
 
   function setOpen(open) {
     panel.hidden = !open;
@@ -40,8 +44,10 @@ export function initChat(say) {
     submit.disabled = true; // one question at a time
 
     try {
-      const { answer } = await api("/api/chat", { method: "POST", body: { question } });
+      const { answer } = await api("/api/chat", { method: "POST", body: { question, history } });
       if (request !== latestRequest) return; // the visitor has moved on
+      history.push({ role: "user", text: question }, { role: "assistant", text: answer });
+      history = history.slice(-HISTORY_MAX);
       input.value = "";
       reply("luna.chat.answer", () => ({ answer }));
     } catch (error) {

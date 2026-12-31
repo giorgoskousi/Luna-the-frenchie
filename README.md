@@ -27,6 +27,7 @@ retro game style. The back end is Python (FastAPI); the front end is plain HTML,
   She also talks about herself (her looks, home, dad and favourite things); her age is worked out from
   her birthday, 14 August 2023.
   It uses Google Gemini and needs a `GEMINI_API_KEY`.
+  It remembers the last 6 messages, so follow-up questions such as "can you give a number?" work.
 - **"How's the weather?":** type a city (Athens by default) or pick Athens, Thessaloniki or London.
   Luna answers with the real temperature and sky, in Greek or English, and suggests a walk or staying in.
   The data comes from [WeatherAPI.com](https://www.weatherapi.com/) and needs a `WEATHER_API_KEY`.
@@ -292,7 +293,7 @@ notifications on that device.
 | `GET` | `/api/scores` | anyone | The top 10 scores |
 | `POST` | `/api/scores` | anyone | `{"score"}`, plus `"name"` for guests |
 | `GET` | `/api/weather?city=` | anyone | Temperature, condition, and place names and sky in both languages |
-| `POST` | `/api/chat` | anyone | `{"question"}` (2-300 characters), returns `{"answer"}` |
+| `POST` | `/api/chat` | anyone | `{"question"}` (2-300 characters) and optionally `"history"`: up to 6 earlier messages `{"role": "user"\|"assistant", "text"}`. Returns `{"answer"}` |
 | `POST` | `/api/calculator` | anyone | `{"weight", "age", "activity"}`, returns calories, food and water |
 | `GET`, `PUT` | `/api/calculator/profile` | user | Read or save own dog: `{"name", "weight", "age", "activity"}` |
 | `GET`, `POST` | `/api/reminders` | user | List, or add `{"title", "category", "day", "hour", "note", "yearly"}` |

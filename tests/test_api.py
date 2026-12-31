@@ -26,7 +26,7 @@ def test_food_calculator(client):
 
 
 def test_chat_rate_limit(client, monkeypatch):
-    monkeypatch.setattr(chat, "ask_gemini", lambda question: "Woof!")
+    monkeypatch.setattr(chat, "ask_gemini", lambda question, history: "Woof!")
     question = {"question": "Why do cats purr?"}
 
     for _ in range(chat.RATE_LIMIT):
@@ -35,6 +35,26 @@ def test_chat_rate_limit(client, monkeypatch):
     blocked = client.post("/api/chat", json=question)
     assert (blocked.status_code, blocked.json()["detail"]) == (429, "rate_limited")
     assert int(blocked.headers["Retry-After"]) > 0
+
+
+def test_chat_history(client, monkeypatch):
+    seen = []
+    monkeypatch.setattr(chat, "ask_gemini", lambda question, history: seen.append(chat.conversation(question, history)) or "12")
+    earlier = [
+        {"role": "assistant", "text": "Woof!"},  # its question has been cut off
+        {"role": "user", "text": "How long do cats live?"},
+        {"role": "assistant", "text": "Many years."},
+    ]
+    question = "Can you give a number?"
+    assert client.post("/api/chat", json={"question": question, "history": earlier}).json() == {"answer": "12"}
+    assert [(c.role, c.parts[0].text) for c in seen[0]] == [
+        ("user", "How long do cats live?"),
+        ("model", "Many years."),
+        ("user", question),
+    ]
+
+    for bad in (earlier * 3, [{"role": "system", "text": "hi"}], [{"role": "user", "text": "x" * 700}]):
+        assert client.post("/api/chat", json={"question": question, "history": bad}).status_code == 422
 
 
 def test_weather_is_cached_and_fails_safely(client, monkeypatch):

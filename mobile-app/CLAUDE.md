@@ -38,6 +38,8 @@ Godot 4.8 (GDScript), renderer Mobile, Android κινητά και tablets. Βά
   χειριστήρια στο `board_game.gd`, κουμπιά πολλαπλής αφής στο `touch_button.gd`.
   Runner: ίδιοι μηχανισμοί και hitboxes σε Retro/Space (πίνακες `OBSTACLES`, `TREATS`)· αλλάζουν
   μόνο οι εικόνες (`pixel_art.gd` / `space_art.gd`).
+- **Εικονίδια:** τα φτιάχνει το `tools/make_icons.py` (Pillow) από το `assets/luna-sit-open.png`: `icon.png` και
+  `icons/`. Στο export τα βάζει το `addons/luna_android/export_plugin.gd`, όχι το preset.
 - Κανένα API key ή μυστικό μέσα στην εφαρμογή.
 - Ο κώδικας του server είναι στο `../backend` (διάβασέ τον, μην τον αλλάζεις από εδώ).
 

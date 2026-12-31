@@ -6,6 +6,8 @@ extends EditorExportPlugin
 const SOURCES := "res://addons/luna_android/android"
 const TARGET := "res://android/build/src/main"
 const PACKAGE := "com.godot.game.app.luna"
+## Made by tools/make_icons.py.
+const ICONS := "res://icons/launcher/"
 
 
 func _get_name() -> String:
@@ -14,6 +16,18 @@ func _get_name() -> String:
 
 func _supports_platform(platform: EditorExportPlatform) -> bool:
 	return platform is EditorExportPlatformAndroid
+
+
+## The launcher icons, so that the preset (not in git) needs no setting up.
+func _get_export_options_overrides(platform: EditorExportPlatform) -> Dictionary:
+	if not _supports_platform(platform):
+		return {}
+	return {
+		"launcher_icons/main_192x192": ICONS + "main_192.png",
+		"launcher_icons/adaptive_foreground_432x432": ICONS + "adaptive_foreground_432.png",
+		"launcher_icons/adaptive_background_432x432": ICONS + "adaptive_background_432.png",
+		"launcher_icons/adaptive_monochrome_432x432": ICONS + "adaptive_monochrome_432.png",
+	}
 
 
 func _export_begin(features: PackedStringArray, _is_debug: bool, _path: String, _flags: int) -> void:

@@ -54,6 +54,14 @@
 Τα ηχητικά εφέ και η μουσική στο `mobile-app/assets/sounds/` παράγονται από κώδικα, δεν κατεβαίνουν από κάπου. Για να τα
 αλλάξεις, επεξεργάσου και τρέξε το `python mobile-app/tools/make_sounds.py`.
 
+### Εικονίδιο εφαρμογής
+
+Το χαρούμενο πρόσωπο της Luna σε ρετρό ακτίνες ήλιου. Για να το αλλάξεις, επεξεργάσου και τρέξε το
+`python mobile-app/tools/make_icons.py` (θέλει Pillow, στο `backend/requirements-dev.txt`). Γράφει το
+`mobile-app/icon.png` (εικονίδιο του project) και τον φάκελο `mobile-app/icons/`: τα εικονίδια launcher του Android,
+μαζί με το adaptive και το θεματικό (μονόχρωμο). Το export plugin τα δίνει στο export του Android, οπότε το preset
+δεν θέλει καμία ρύθμιση.
+
 ### Widgets και ειδοποιήσεις
 
 Είναι native Kotlin στο `mobile-app/addons/luna_android/`. Το export plugin του αντιγράφει τον κώδικα στο build και

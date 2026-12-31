@@ -53,6 +53,13 @@ export templates and the Android SDK. Keep keystores out of git.
 The sound effects and music in `mobile-app/assets/sounds/` are generated, not downloaded. To change them, edit and run
 `python mobile-app/tools/make_sounds.py`.
 
+### App icon
+
+Luna's happy face on a retro sunburst. To change it, edit and run `python mobile-app/tools/make_icons.py` (needs
+Pillow, in `backend/requirements-dev.txt`). It writes `mobile-app/icon.png` (the project icon) and `mobile-app/icons/`:
+the Android launcher icons, including the adaptive and themed (one-colour) ones. The export plugin hands them to the
+Android export, so the preset needs no setting up.
+
 ### Widgets and notifications
 
 They are native Kotlin in `mobile-app/addons/luna_android/`. Its export plugin copies the code into the build and

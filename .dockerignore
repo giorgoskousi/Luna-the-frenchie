@@ -1,7 +1,6 @@
 # Only what the Dockerfile copies is sent to the build; secrets and local data never are.
 *
 !backend/
-!frontend/
 **/.env
 **/.env.*
 **/*.db

@@ -14,7 +14,6 @@ COPY backend/requirements.txt backend/
 RUN pip install -r backend/requirements.txt
 
 COPY backend/ backend/
-COPY frontend/ frontend/
 
 # Runs as an ordinary user, which may write only to the database folder.
 RUN useradd --system --uid 10001 luna && mkdir /data && chown luna /data

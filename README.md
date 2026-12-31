@@ -1,85 +1,43 @@
 **English** | [Ελληνικά](README.el.md)
 
-# Portfolio with Luna
+# Luna Pet Care & Games
 
-A lightweight personal portfolio website. Luna, a French bulldog mascot, greets visitors in a
-retro game style. The back end is Python (FastAPI); the front end is plain HTML, CSS and JavaScript.
+A mobile app with Luna, a French bulldog mascot, and the API behind it. This repository holds both:
 
-## Features
+- `mobile-app/`: the app, made with Godot 4.8 (GDScript) for Android phones and tablets.
+- `backend/`: a pure API server in Python (FastAPI), deployed on Render at `https://naughtyluna.com`.
 
-- **Breathing:** while she sits, Luna's body gently rises and falls every 3 seconds, with her paws in place.
-- **Fun facts:** after 12 quiet seconds on the home page, Luna tells one of 50 animal facts, in Greek or English,
-  and none repeats before all have been told. Any click or typing restarts the countdown, and it stops while
-  a panel (weather, calculator, AI chat) or the game is open.
-- **Guided tour:** "Tell me about the site" is a tour in four short cards inside the speech bubble, with a
-  "Next ▶" button: the introduction, the Retro / Space themes, the games and tools, the AI chat and weather.
-- **Petting:** click Luna and she wiggles happily, with her paws in place, and says one of 10 playful lines.
-- **Talking mascot:** a typewriter speech bubble, with Luna's mouth opening and closing while she talks.
-  Click the bubble or press `Esc` to skip the typing.
-- **Six choices:** learn about the site, games, the calendar and reminders, use the food calculator, ask about the
-  weather, or ask Luna (AI).
-- **Food calculator:** give the dog's name, weight, age (puppy, adult, senior) and activity to get daily
-  calories, grams of dry food and ml of water. Logged-in users can save one dog to their profile; on later
-  visits the form is already filled in, and Luna mentions the dog when the calculator is opened.
-- **Greeting:** Luna welcomes logged-in visitors back by their username.
-- **"Ask Luna (AI)":** type a question about any animal (pets or wildlife, behaviour, training, care), and Luna answers in the
-  bubble in 1-2 sentences, in Greek or English like the question. Questions unrelated to animals are politely refused.
-  She also talks about herself (her looks, home, dad and favourite things); her age is worked out from
-  her birthday, 14 August 2023.
-  It uses Google Gemini and needs a `GEMINI_API_KEY`.
-  It remembers the last 6 messages, so follow-up questions such as "can you give a number?" work.
-- **"How's the weather?":** type a city (Athens by default) or pick Athens, Thessaloniki or London.
-  Luna answers with the real temperature and sky, in Greek or English, and suggests a walk or staying in.
-  The data comes from [WeatherAPI.com](https://www.weatherapi.com/) and needs a `WEATHER_API_KEY`.
-- **Privacy and account deletion:** every page links to a Greek and English privacy policy. Logged-in users can
-  delete their account there, after typing their password. It erases the account, reminders, saved dog and
-  the scores under that name, for good. The administrator's account cannot be deleted this way.
-- **Accounts:** sign up and log in. Passwords are hashed with Argon2; the session is a JWT in an
-  `HttpOnly`, `SameSite=Strict` cookie that lasts 7 days.
-- **Calendar and reminders:** logged-in users keep reminders with a title, a category (Birthday, Doctor,
-  Personal, Pet), a date, an hour (10:00 by default), an optional note and yearly repetition. Only they see them.
-- **Notifications outside the app:** "🔔 Turn on Notifications" delivers reminders as Web Push to the device,
-  even when the app is closed. They can also come by email (Resend), after the user confirms the address through
-  the link sent to it.
-- **Add to Phone:** every reminder downloads as an `.ics` file for the device's own calendar.
-- **Luna remembers:** when there is a reminder today, it is the first thing in her speech bubble.
-- **Luna's birthday 🎂:** it is in everybody's calendar, 14 August at 10:00. On that day the home page has a cake
-  and confetti.
-- **Look:** pixel-art sky and grass on the home page and in the game, a warm cream background elsewhere, white cards with soft shadows, coral and green accents.
-- **Admin page:** the administrator deletes scores, and cannot see users' reminders.
-- **Statistics:** live cards for users, reminders, devices with notifications, the most popular category and the
-  highest score.
-- **Game, "Run, Luna!":** jump over obstacles and collect bones (10 points), dog
-  biscuits (15), balls (20) and sausages (25). Some float high, for a jump; others lie on the ground, well clear of
-  the obstacles, and the points pop up over Luna's head. `Space`, `↑` or tap to jump;
-  hold for a higher jump. Touch screens also get a Jump button.
-- **Retro / Space theme:** a button next to GR/EN turns the whole site into a dark starry space with glass cards
-  and neon borders, and Luna puts on her space helmet. The choice is remembered in the browser.
-- **Games:** the "Games" button shows three cards, in both themes: "Run, Luna!", "Luna Frogger" and Space Invaders.
-  Each has its own Top 10.
-- **Game, "Luna Frogger":** get Luna across a road of cars and bikes and a river of moving logs to her bowl. Arrow
-  keys, or a four-way pad on touch screens. A step forward to new ground is worth 10 points; the bowl is worth 100
-  and starts a faster level. Three lives.
-- **Space Invaders:** Move with `←` `→` or
-  `A` `D`, shoot with `Space` or `↑`, or, on a touch screen, use the buttons or drag. Three lives, ever faster waves and a golden
-  bone worth 100 points. It has its own Top 10, saved the same way as below.
-- **Top 10 leaderboard:** stored in SQLite and refreshed every 5 seconds while the game is open.
-  Logged-in players are saved under their username; guests are asked for a name.
-- **Greek and English:** a GR/EN switch at the top right. The choice is remembered in the browser.
-- **Installable app (PWA):** "Luna Pet Care & Games" can be added to the home screen of Android, iPhone and iPad
-  and opens full screen, without the browser's bars. Without a connection the pages and games still open;
-  accounts, reminders, scores, weather and chat need the server.
-- **Touch buttons in the games:** on touch screens, "Run, Luna!" shows a big Jump button, and Space Invaders shows
-  left, right and Fire. Hold Fire to keep shooting. In landscape the buttons sit on both sides of the game.
-- **Full-screen games:** on phones and tablets the game fills the screen, with the score and a "✕ Close" button on
-  top and no scrolling while playing. The Top 10 is below, between games.
-- **Phones and tablets:** separate layouts for portrait and landscape, and room for notches.
-- **Accessibility and mobile:** responsive layout, keyboard support, and no typing animation when
-  the device asks for reduced motion.
+There is no website: the server answers only under `/api/`.
 
-## Running it
+## The app
 
-Requires Python 3 (developed with 3.14). The commands are for Windows PowerShell.
+- **Home:** Luna greets you in a speech bubble, gives a short tour and leads to the five sections.
+- **Games:** "Run, Luna!", "Luna Frogger", "Space Luna: Invaders", "Luna Catch!" and "Luna Memory", each with an
+  online Top 10 and local records.
+- **Calendar and reminders:** kept on the phone. They ring while the app is open; a reminder can also be handed to
+  Android's own calendar. Luna's birthday, 14 August, is in everybody's.
+- **Food calculator:** daily calories, dry food and water, worked out on the phone.
+- **Weather** and **"Ask Luna (AI)":** through the API.
+- **Log in:** for accounts that already exist. The app has no sign-up or account deletion screen yet; the API
+  offers both.
+- **Greek and English**, **Retro / Space** themes, portrait and landscape.
+
+Settings, records, the dog and the calendar work offline and stay on the phone (`user://save_data.json`).
+Weather, chat, login and the online Top 10 need the server.
+
+## Running the app
+
+1. Install [Godot 4.8](https://godotengine.org/download).
+2. In the project manager, import `mobile-app/project.godot`.
+3. Press `F5`.
+
+The app talks to `https://naughtyluna.com`. To use a local server, change `base_url` in
+`mobile-app/scripts/api_client.gd` (only for testing). To build for Android, add an Android export preset in Godot
+(Project → Export); it needs the export templates and the Android SDK. Keep keystores out of git.
+
+## Running the server
+
+Requires Python 3 (developed with 3.14). The commands are for Windows PowerShell, from the repository root.
 
 First time only:
 
@@ -94,23 +52,10 @@ Start the server:
 .\.venv\Scripts\python -m uvicorn backend.main:app
 ```
 
-Then open http://127.0.0.1:8000. Stop it with `Ctrl+C`. While working on the back end, add `--reload`.
+Then open http://127.0.0.1:8000/api/health, or http://127.0.0.1:8000/docs for the interactive API reference.
+Stop it with `Ctrl+C`. While working on it, add `--reload`.
 
 On macOS or Linux, use `.venv/bin/python` in place of `.\.venv\Scripts\python`.
-
-## Installing on a phone or tablet
-
-Browsers install a web app only from an **HTTPS** address (or `localhost` on the same computer). Opening your
-computer's IP over plain `http://` on a phone shows the site, but without offline use and without Android's
-install option. Publish the site behind HTTPS (see Docker below) first.
-
-- **Android (Chrome):** menu ⋮ → "Install app" or "Add to Home screen".
-- **iPhone / iPad (Safari):** Share button → "Add to Home Screen".
-- **Computer (Chrome, Edge):** the install icon in the address bar.
-
-The service worker asks the server first and uses its saved copy only offline, so edits show up as before.
-When you add a front-end file, add it to the list in `frontend/service-worker.js`. The icons in
-`frontend/assets/icons/` are made from `originals/dog-closed.png`.
 
 ## Tests
 
@@ -141,7 +86,7 @@ docker run -d --name luna -p 8000:8000 -v luna-data:/data \
 
 ```
 backend/
-  main.py             App entry point; serves the API and the front end
+  main.py             App entry point; the API routes
   config.py           Settings and secret key
   database.py         Database connection
   models.py           The scores table
@@ -167,52 +112,13 @@ backend/
   requirements.txt    Python dependencies
   requirements-dev.txt  Also what the tests need
 tests/                Automated tests (pytest)
-Dockerfile            Production image
-frontend/
-  index.html          Home page and game dialog
-  manifest.json       Name, icons and colours of the installable app
-  service-worker.js   Installation and offline copy
-  login.html          Log in / sign up
-  calendar.html       Calendar and reminders
-  bookings.html       Old address, leads to the calendar
-  admin.html          Administrator page
-  privacy.html        Privacy policy and account deletion
-  css/                theme (colours), style, game, lang, account, pages, date-field, reminders, celebrate, admin, weather, chat, calculator, space-theme, breathing, analytics, tour, pet, touch-controls, frogger, game-picker, responsive, footer, game-fullscreen
-  js/
-    main.js           Luna's dialogue and choice buttons
-    i18n.js           Language switching
-    api.js            Requests to the server
-    account.js        Account links, current user
-    login.js          Log in / sign up form
-    reminders.js      The calendar page
-    push.js           Turning notifications on for the device
-    today.js          What Luna says first, and her birthday
-    admin.js          Administrator page
-    date-field.js     Date input shown as dd-mm-yyyy
-    dates.js          Date formatting
-    footer.js         The links at the bottom of the pages
-    privacy.js        The account deletion form
-    game.js           The game
-    treats.js         What Luna collects in "Run, Luna!" and the points that pop up
-    touch-controls.js The games' on-screen buttons
-    pwa.js            Registers the service worker, status bar colour
-    leaderboard.js    Reading and saving scores
-    sprites.js        Pixel art
-    facts.js          Fun facts when the home page is idle
-    tour.js           The four-step tour of the site
-    pet.js            Clicking Luna
-    analytics.js      Admin statistics cards
-    space-invaders.js The Space Invaders game
-    frogger.js        The Luna Frogger game
-    game-picker.js    The three game cards
-    theme.js          Theme switch and helmet images (theme-init.js applies the theme before drawing)
-    weather.js        City panel and Luna's weather answers
-    chat.js           Question panel and Luna's AI answers
-    calculator.js     Food calculator panel and saved dog
-    strings/          Texts in both languages (home, game, account, reminders, admin, weather, chat, calculator, theme, space-invaders, facts, analytics, tour, pet, touch-controls, frogger, game-picker, privacy)
-  assets/             Images and the Press Start 2P font (licence in fonts/OFL.txt)
-originals/            Original PNG artwork (not served)
-space-dog-*.png       Original helmet artwork (copies in frontend/assets/images/)
+Dockerfile            Production image of the API
+mobile-app/
+  project.godot       Godot project
+  scenes/             One scene per screen and game
+  scripts/            GDScript; api_client.gd is the only one that talks to the server
+  assets/             Luna's pictures
+  CLAUDE.md           Rules for the AI assistant in the app
 CLAUDE.md             Standing rules for the AI assistant
 ```
 
@@ -274,8 +180,7 @@ Each call sends today's reminders whose hour has come (in `TIMEZONE`, `Europe/At
 not gone out this year. If nothing arrives, the next call tries again. If the cron does not run at all during a
 day, that day's notification is lost.
 
-On iPhone and iPad, notifications need iOS 16.4 or later and the app on the Home Screen. Logging out stops the
-notifications on that device.
+Web Push served the old website; the mobile app does not use it.
 
 ## Reminder rules
 
@@ -340,17 +245,19 @@ The database file `backend/portfolio.db` is created on first run and is not comm
 
 - Reminder emails need a domain verified in Resend (`EMAIL_FROM`). The title and note pass through Resend.
   An older database loses its `bookings` table, with the old appointments, when the server starts.
-- Change the admin password and serve the site over HTTPS.
+- Change the admin password and serve the API over HTTPS.
 - There is no limit on login attempts, sign-ups, score submissions or weather requests.
 - Chat questions are sent to Google. On the free tier Google may use them to improve its products
   ([terms](https://ai.google.dev/gemini-api/terms)).
 - The chat has no daily total, so many addresses together can still use up the key's quota. Behind a
   reverse proxy, configure uvicorn to pass on the visitor's IP, or everyone shares one limit.
 - The topic restriction is an instruction to the AI: it can sometimes be talked round, and answers can be wrong.
-- The weather panel shows the "Powered by WeatherAPI.com" link; check the plan's
+- WeatherAPI.com may ask for a "Powered by WeatherAPI.com" link, which the app should then show; check the plan's
   [terms and limits](https://www.weatherapi.com/terms.aspx) for your use. The endpoint has no rate limit of its own.
-- The privacy policy (`frontend/privacy.html`) gives `lunathefrenchiebull@gmail.com` as the contact address. Keep the text
-  true when the site starts keeping something new. It is not legal advice.
-- Scores are calculated in the browser, so a technical user can submit a fake one.
+- There is no privacy policy or account deletion page at the moment (the old ones were part of the website, and are
+  in the git history). Google Play requires a privacy policy, and a way to delete an account if the app can create one.
+- The email confirmation and push notification links of the reminders API point to `/calendar.html`, which no longer
+  exists. The app keeps its calendar on the phone and does not use them.
+- Scores are calculated on the phone, so a technical user can submit a fake one.
 - There is no filter for offensive names, and no password reset.
 - Logging out clears the cookie, but a copied token stays valid until it expires.

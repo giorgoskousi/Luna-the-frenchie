@@ -10,6 +10,9 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 
+# Godot (mobile-app/)
+mobile-app/.godot/
+
 # Local databases
 *.db
 *.sqlite3

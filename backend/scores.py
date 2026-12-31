@@ -15,7 +15,7 @@ TOP_SIZE = 10
 NAME_MIN = 3
 NAME_MAX = 12
 # At top speed the game gives roughly 30 points per second, so this is about half an hour
-# of flawless play. Raise it if the scoring in frontend/js/game.js becomes more generous.
+# of flawless play. Raise it if the scoring in mobile-app/scripts/game_run_luna.gd becomes more generous.
 MAX_SCORE = 50_000
 
 router = APIRouter(prefix="/api/scores", tags=["scores"])

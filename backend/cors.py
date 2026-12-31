@@ -1,4 +1,4 @@
-"""Which other origins may call the API from a browser. The site's own pages need no CORS."""
+"""Which other origins may call the API from a browser. The mobile app is not a browser and needs no CORS."""
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

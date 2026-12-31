@@ -17,11 +17,16 @@ const MUSIC := {
 	"menu": "res://assets/sounds/bgm_menu.wav",
 	"arcade": "res://assets/sounds/bgm_arcade.wav",
 	"space": "res://assets/sounds/bgm_space.wav",
+	"arcade_space": "res://assets/sounds/bgm_arcade_space.wav",
 }
-## The screens with another tune than the menu's. In Space mode every game plays the space one.
+## The screens with another tune than the menu's.
 const SCREEN_MUSIC := {
 	"game_run_luna": "arcade", "game_frogger": "arcade", "game_catch": "arcade",
 	"game_space_invaders": "space",
+}
+## In Space mode a game plays the space tune, apart from these.
+const SPACE_MODE_MUSIC := {
+	"game_run_luna": "arcade_space", "game_catch": "arcade_space", "game_frogger": "arcade",
 }
 const MUSIC_DB := -6.0
 const SFX_DB := -9.0  # so that no effect stands out over the music
@@ -89,7 +94,7 @@ func play_screen_music(screen: String) -> void:
 ## The tune of a screen, by the name of its scene file.
 func music_for(screen: String) -> String:
 	if LocalStore.theme == "space" and screen.begins_with("game_"):
-		return "space"
+		return SPACE_MODE_MUSIC.get(screen, "space")
 	return SCREEN_MUSIC.get(screen, "menu")
 
 

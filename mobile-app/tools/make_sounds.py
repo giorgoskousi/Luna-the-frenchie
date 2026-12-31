@@ -12,10 +12,11 @@ RATE = 22050
 OUT = Path(__file__).resolve().parent.parent / "assets" / "sounds"
 
 
-def tone(seconds, start, end=None, duty=0.5, volume=0.5, fade=1.0, shape="square"):
+def tone(seconds, start, end=None, duty=0.5, volume=0.5, fade=1.0, shape="square", vibrato=0.0):
     """A square, triangle or noise voice sliding from `start` to `end` Hz.
 
     `fade` is how much of the volume is gone by the end (0: none, 1: all).
+    `vibrato` wobbles the pitch six times a second, by that part of it.
     """
     end = start if end is None else end
     count = int(RATE * seconds)
@@ -24,6 +25,7 @@ def tone(seconds, start, end=None, duty=0.5, volume=0.5, fade=1.0, shape="square
     for i in range(count):
         part = i / count
         frequency = start * (end / start) ** part
+        frequency *= 1.0 + vibrato * math.sin(2.0 * math.pi * 6.0 * i / RATE)
         before = phase
         phase = (phase + frequency / RATE) % 1.0
         if shape == "noise":
@@ -113,11 +115,13 @@ def song(bpm, voices, drums=(), echo=0.0):
             loop[(start + i) % length] += value * gain
 
     for notes_of, voice in voices:
+        voice = dict(voice)
+        detune = voice.pop("detune", 1.0)  # a little off pitch, to thicken another voice
         assert sum(beats for _, beats in notes_of) == 32, "a voice is not eight bars long"
         at = 0.0
         for name, beats in notes_of:
             if name != "-":
-                samples = tone(beats * beat * 0.92, pitch(name), **voice)
+                samples = tone(beats * beat * 0.92, pitch(name) * detune, **voice)
                 put(samples, at)
                 if echo:
                     put(samples, at + 0.75, echo)
@@ -141,8 +145,8 @@ def bgm_menu():
                       (bass, dict(shape="triangle", volume=0.24, fade=0.5))])
 
 
-def bgm_arcade():
-    """Quick and playful: Am, F, C, G, with a bouncing bass and drums."""
+def arcade_parts():
+    """The tune of the action games: its melody and bass, shared by both versions."""
     melody = line("A4:0.5 C5:0.5 E5:0.5 A5:0.5 G5 E5  F5:0.5 A5:0.5 C6:0.5 A5:0.5 F5 A5  "
                   "G5:0.5 E5:0.5 C5:0.5 E5:0.5 G5 C6  B5:0.5 G5:0.5 D5:0.5 G5:0.5 B5:2  "
                   "A5 E5:0.5 A5:0.5 C6 B5:0.5 A5:0.5  F5 C5:0.5 F5:0.5 A5 G5:0.5 F5:0.5  "
@@ -150,10 +154,28 @@ def bgm_arcade():
     bass = []
     for root, octave in [chord.split() for chord in ["A2 A3", "F2 F3", "C3 C4", "G2 G3"] * 2]:
         bass += [(root, 0.5), (octave, 0.5)] * 4
+    return melody, bass
+
+
+def bgm_arcade():
+    """Quick and playful: Am, F, C, G, with a bouncing bass and drums."""
+    melody, bass = arcade_parts()
     drums = [(1.0, 0.5, dict(seconds=0.03, start=7000, shape="noise", volume=0.09)),
              (2.0, 1.0, dict(seconds=0.08, start=1800, end=500, shape="noise", volume=0.14))]
     return song(150, [(melody, dict(duty=0.5, volume=0.16, fade=0.5)),
                       (bass, dict(shape="triangle", volume=0.24, fade=0.6))], drums)
+
+
+def bgm_arcade_space():
+    """The same notes and pace as bgm_arcade, in a synth voice: a thin wobbling lead doubled
+    slightly off pitch, a square bass, an echo and laser zaps for drums."""
+    melody, bass = arcade_parts()
+    drums = [(1.0, 0.5, dict(seconds=0.04, start=5200, end=1400, duty=0.125, volume=0.035)),
+             (2.0, 1.0, dict(seconds=0.11, start=900, end=90, duty=0.25, volume=0.09))]
+    lead = dict(duty=0.125, fade=0.5, vibrato=0.012)
+    return song(150, [(melody, dict(lead, volume=0.12)),
+                      (melody, dict(lead, volume=0.07, detune=1.008)),
+                      (bass, dict(duty=0.25, volume=0.11, fade=0.8))], drums, echo=0.3)
 
 
 def bgm_space():
@@ -168,7 +190,8 @@ def bgm_space():
                      (bass, dict(shape="triangle", volume=0.2, fade=0.3))], echo=0.35)
 
 
-SOUNDS.update({"bgm_menu": bgm_menu, "bgm_arcade": bgm_arcade, "bgm_space": bgm_space})
+SOUNDS.update({"bgm_menu": bgm_menu, "bgm_arcade": bgm_arcade,
+               "bgm_arcade_space": bgm_arcade_space, "bgm_space": bgm_space})
 
 
 def write(name, samples):

@@ -21,8 +21,8 @@ Godot 4.8 (GDScript), renderer Mobile, Android κινητά και tablets. Βά
 - **Μικρή Luna:** `luna.tscn` με `sitting = true` (εικόνες `luna-sit-*`), όπως στο Ημερολόγιο.
 - **Ήχοι:** μόνο μέσω του Autoload `AudioManager` (`play("όνομα")`). Τα κουμπιά κάνουν κλικ μόνα τους· όποιο έχει
   δικό του ήχο παίρνει `set_meta(AudioManager.SILENT, true)`. Τα `.wav` τα φτιάχνει το `tools/make_sounds.py`.
-- **Μουσική:** ο `AudioManager` αλλάζει μόνος του κομμάτι ανά οθόνη (`SCREEN_MUSIC`)· σε Space Mode όλα τα
-  παιχνίδια παίζουν το διαστημικό. Εντάσεις: `MUSIC_DB`, `SFX_DB`. Νέα οθόνη χωρίς εγγραφή παίρνει τη μουσική του μενού.
+- **Μουσική:** ο `AudioManager` αλλάζει μόνος του κομμάτι ανά οθόνη (`SCREEN_MUSIC`)· σε Space Mode τα παιχνίδια
+  παίζουν το διαστημικό, εκτός από τις εξαιρέσεις του `SPACE_MODE_MUSIC` (Frogger, Runner, Catch). Εντάσεις: `MUSIC_DB`, `SFX_DB`. Νέα οθόνη χωρίς εγγραφή παίρνει τη μουσική του μενού.
 - **Chat:** το `Api` κρατά τα τελευταία 6 μηνύματα και τα στέλνει ως `history`.
 - **Ειδοποιήσεις:** Autoload `Alarms` (όσο η εφαρμογή είναι ανοιχτή). Με κλειστή εφαρμογή, native
   ειδοποιήσεις Android (`addons/luna_android`).

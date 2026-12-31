@@ -27,8 +27,10 @@ There is no website: the server answers only under `/api/`.
   offers both.
 - **8-bit sounds** for buttons, Luna's bark and the games, with a 🔊 / 🔇 button on the home screen. A reminder's
   alarm is heard even when sounds are off.
-- **Chiptune music** in three loops: a gentle one for the menu, the tools and Luna Memory, a lively one for the action
-  games and a floating one for the invaders (and for every game in Space mode). It has its own 🎵 / 🔇 button.
+- **Chiptune music** in four loops: a gentle one for the menu, the tools and Luna Memory, a lively one for the action
+  games and a floating one for the invaders (and for Luna Memory in Space mode). In Space mode "Run, Luna!" and
+  "Luna Catch!" play a synth version of the lively tune; "Luna Frogger" keeps the original. It has its own
+  🎵 / 🔇 button.
 - **Greek and English**, **Retro / Space** themes, portrait and landscape. One button on the home screen switches
   the language (🌐 GR / EN) and one the theme (☀️ Retro / 🚀 Space); each shows what is on.
 

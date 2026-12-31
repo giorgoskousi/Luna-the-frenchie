@@ -5,6 +5,7 @@ signal language_changed(language: String)
 signal theme_changed(theme: String)
 signal sound_changed(on: bool)
 signal music_changed(on: bool)
+signal volume_changed
 signal reminders_changed
 
 const SAVE_PATH := "user://save_data.json"
@@ -67,6 +68,25 @@ var music: bool:
 			music_changed.emit(value)
 
 
+## How loud, from 0 to 1.
+var music_volume: float:
+	get: return clampf(data.settings.music_volume, 0.0, 1.0)
+	set(value):
+		if not is_equal_approx(value, music_volume):
+			data.settings.music_volume = clampf(value, 0.0, 1.0)
+			save()
+			volume_changed.emit()
+
+
+var sfx_volume: float:
+	get: return clampf(data.settings.sfx_volume, 0.0, 1.0)
+	set(value):
+		if not is_equal_approx(value, sfx_volume):
+			data.settings.sfx_volume = clampf(value, 0.0, 1.0)
+			save()
+			volume_changed.emit()
+
+
 ## The place saved on the weather screen: {query, el, en}, or {} if there is none.
 var favorite_city: Dictionary:
 	get: return data.settings.get("favorite_city", {})
@@ -82,7 +102,8 @@ func _ready() -> void:
 func _defaults() -> Dictionary:
 	return {
 		"version": 1,
-		"settings": {"language": "el", "theme": "retro", "sound": true, "music": true},
+		"settings": {"language": "el", "theme": "retro", "sound": true, "music": true,
+				"sfx_volume": 1.0, "music_volume": 1.0},
 		"records": {"runner": [], "space": [], "frogger": [], "catch": [], "memory": []},
 		"dog": {},
 		"reminders": [],

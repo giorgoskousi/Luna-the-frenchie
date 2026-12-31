@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3 uid="uid://bq5d1illn511c"]
+[gd_scene load_steps=6 format=3 uid="uid://bq5d1illn511c"]
 
 [ext_resource type="Script" path="res://scripts/sky.gd" id="sky"]
 [ext_resource type="Script" path="res://scripts/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/account_panel.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/luna.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/sound_panel.tscn" id="4"]
 
 [node name="MainMenu" type="Control" unique_id=1677960541]
 layout_mode = 3
@@ -56,17 +57,11 @@ custom_minimum_size = Vector2(112, 56)
 layout_mode = 2
 text = "☀️ Retro"
 
-[node name="SoundButton" type="Button" parent="SafeArea/Root/TopBar"]
+[node name="SettingsButton" type="Button" parent="SafeArea/Root/TopBar"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
-text = "🔊"
-
-[node name="MusicButton" type="Button" parent="SafeArea/Root/TopBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
-text = "🎵"
+text = "⚙️"
 
 [node name="AccountButton" type="Button" parent="SafeArea/Root/TopBar"]
 unique_name_in_owner = true
@@ -118,6 +113,11 @@ custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 
 [node name="AccountPanel" parent="." instance=ExtResource("2")]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+
+[node name="SoundPanel" parent="." instance=ExtResource("4")]
 unique_name_in_owner = true
 visible = false
 layout_mode = 1

@@ -52,8 +52,8 @@ const PET_LINES := [
 @onready var _language: Button = %LanguageButton
 @onready var _theme_switch: Button = %ThemeButton
 @onready var _account: Button = %AccountButton
-@onready var _sound: Button = %SoundButton
-@onready var _music: Button = %MusicButton
+@onready var _settings: Button = %SettingsButton
+@onready var _sound_panel: Control = %SoundPanel
 @onready var _luna: BoxContainer = %Luna
 @onready var _account_panel: Control = %AccountPanel
 @onready var _buttons := {
@@ -68,10 +68,7 @@ func _ready() -> void:
 	_language.pressed.connect(_toggle_language)
 	_theme_switch.pressed.connect(_toggle_theme)
 	_account.pressed.connect(_account_panel.open)
-	_sound.pressed.connect(_toggle_sound)
-	_show_sound()
-	_music.pressed.connect(_toggle_music)
-	_show_music()
+	_settings.pressed.connect(_sound_panel.open)
 	for section: String in SECTION_SCENES:
 		_buttons[section].pressed.connect(_open_section.bind(section))
 	_luna.petted.connect(_on_petted)
@@ -131,25 +128,6 @@ func _toggle_language() -> void:
 
 func _toggle_theme() -> void:
 	LocalStore.theme = "space" if LocalStore.theme == "retro" else "retro"
-
-
-func _toggle_sound() -> void:
-	LocalStore.sound = not LocalStore.sound
-	AudioManager.play("click")  # heard only when it has just been turned on
-	_show_sound()
-
-
-func _show_sound() -> void:
-	_sound.text = "🔊" if LocalStore.sound else "🔇"
-
-
-func _toggle_music() -> void:
-	LocalStore.music = not LocalStore.music
-	_show_music()
-
-
-func _show_music() -> void:
-	_music.text = "🎵" if LocalStore.music else "🔇"
 
 
 func _on_language_changed(_language: String) -> void:

@@ -28,6 +28,7 @@ const SCREEN_MUSIC := {
 const SPACE_MODE_MUSIC := {
 	"game_run_luna": "arcade_space", "game_catch": "arcade_space", "game_frogger": "arcade",
 }
+# The levels with the volume bars at 100%.
 const MUSIC_DB := -6.0
 const SFX_DB := -9.0  # so that no effect stands out over the music
 const SILENCE_DB := -50.0
@@ -46,9 +47,10 @@ func _ready() -> void:
 	for sound: String in SOUNDS:
 		var player := AudioStreamPlayer.new()
 		player.stream = load(SOUNDS[sound])  # not preload: the first import comes later
-		player.volume_db = SFX_DB
 		add_child(player)
 		_players[sound] = player
+	_apply_sfx_volume()
+	LocalStore.volume_changed.connect(_apply_volumes)
 	for tune: String in MUSIC:
 		var player := AudioStreamPlayer.new()
 		player.stream = _looping(load(MUSIC[tune]))
@@ -68,6 +70,30 @@ func play(sound: String, restart: bool = true) -> void:
 	if player == null or not LocalStore.sound or (player.playing and not restart):
 		return
 	player.play()
+
+
+## A volume bar (0 to 1) as decibels under `full`; 0 is silent.
+func _db(full: float, volume: float) -> float:
+	return full + linear_to_db(maxf(volume, 0.0001))
+
+
+func _music_db() -> float:
+	return _db(MUSIC_DB, LocalStore.music_volume)
+
+
+func _apply_sfx_volume() -> void:
+	for player: AudioStreamPlayer in _players.values():
+		player.volume_db = _db(SFX_DB, LocalStore.sfx_volume)
+
+
+## Follows the bars at once, also in the middle of a fade.
+func _apply_volumes() -> void:
+	_apply_sfx_volume()
+	var player: AudioStreamPlayer = _music[_tune]
+	if LocalStore.music and player.playing:
+		if _fades.has(_tune):
+			_fades[_tune].kill()
+		player.volume_db = _music_db()
 
 
 ## Loops the whole file, whatever its import settings say.
@@ -111,7 +137,7 @@ func _update_music() -> void:
 		if _fades.has(tune):
 			_fades[tune].kill()
 		var fade := create_tween()
-		fade.tween_property(player, "volume_db", MUSIC_DB if wanted else SILENCE_DB, FADE_SECONDS)
+		fade.tween_property(player, "volume_db", _music_db() if wanted else SILENCE_DB, FADE_SECONDS)
 		if not wanted:
 			fade.tween_callback(player.stop)
 		_fades[tune] = fade

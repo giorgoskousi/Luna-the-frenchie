@@ -25,12 +25,14 @@ There is no website: the server answers only under `/api/`.
   below them (saving another replaces it). Held sideways, the chat shows her on the left, with her answer over the question on the right.
 - **Log in:** for accounts that already exist. The app has no sign-up or account deletion screen yet; the API
   offers both.
-- **8-bit sounds** for buttons, Luna's bark and the games, with a 🔊 / 🔇 button on the home screen. A reminder's
+- **8-bit sounds** for buttons, Luna's bark and the games, with their own switch and volume bar. A reminder's
   alarm is heard even when sounds are off.
 - **Chiptune music** in four loops: a gentle one for the menu, the tools and Luna Memory, a lively one for the action
   games and a floating one for the invaders (and for Luna Memory in Space mode). In Space mode "Run, Luna!" and
   "Luna Catch!" play a synth version of the lively tune; "Luna Frogger" keeps the original. It has its own
-  🎵 / 🔇 button.
+  switch and volume bar.
+- **Sound settings:** the ⚙️ button on the home screen opens a window with music and effects, each with on/off and a
+  0-100% volume bar. The choices are saved.
 - **Greek and English**, **Retro / Space** themes, portrait and landscape. One button on the home screen switches
   the language (🌐 GR / EN) and one the theme (☀️ Retro / 🚀 Space); each shows what is on.
 

@@ -55,6 +55,7 @@ const PET_LINES := [
 @onready var _space: Button = %SpaceButton
 @onready var _account: Button = %AccountButton
 @onready var _sound: Button = %SoundButton
+@onready var _music: Button = %MusicButton
 @onready var _luna: BoxContainer = %Luna
 @onready var _account_panel: Control = %AccountPanel
 @onready var _buttons := {
@@ -73,6 +74,8 @@ func _ready() -> void:
 	_account.pressed.connect(_account_panel.open)
 	_sound.pressed.connect(_toggle_sound)
 	_show_sound()
+	_music.pressed.connect(_toggle_music)
+	_show_music()
 	for section: String in SECTION_SCENES:
 		_buttons[section].pressed.connect(_open_section.bind(section))
 	_luna.petted.connect(_on_petted)
@@ -142,6 +145,15 @@ func _toggle_sound() -> void:
 
 func _show_sound() -> void:
 	_sound.text = "🔊" if LocalStore.sound else "🔇"
+
+
+func _toggle_music() -> void:
+	LocalStore.music = not LocalStore.music
+	_show_music()
+
+
+func _show_music() -> void:
+	_music.text = "🎵" if LocalStore.music else "🔇"
 
 
 func _on_language_changed(_language: String) -> void:

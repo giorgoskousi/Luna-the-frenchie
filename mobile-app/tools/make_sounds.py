@@ -1,4 +1,4 @@
-"""Makes the app's 8-bit sound effects in assets/sounds/. Standard library only.
+"""Makes the app's 8-bit sound effects and background music in assets/sounds/. Standard library only.
 
 Run from anywhere:  python mobile-app/tools/make_sounds.py
 """
@@ -80,6 +80,95 @@ SOUNDS = {
     # The pause lets a crash be heard first.
     "gameover": lambda: silence(0.25) + notes([392, 330, 262, 196], 0.14, 0.45, duty=0.5, volume=0.26),
 }
+
+
+# ---------- Background music ----------
+# Original tunes. Each is eight bars of four beats: a note is (name, beats), "-" is a rest.
+
+def pitch(name):
+    """The frequency of a note such as "C4", "F#5" or "Bb3"."""
+    step = {"C": -9, "D": -7, "E": -5, "F": -4, "G": -2, "A": 0, "B": 2}[name[0]]
+    step += {"#": 1, "b": -1}.get(name[1:-1], 0)
+    return 440.0 * 2.0 ** ((step + 12 * (int(name[-1]) - 4)) / 12.0)
+
+
+def line(text):
+    """"C5 E5:2 -:0.5" as a list of notes; a note lasts one beat unless it says otherwise."""
+    return [(name, float(beats or 1)) for name, _, beats in (word.partition(":") for word in text.split())]
+
+
+def song(bpm, voices, drums=(), echo=0.0):
+    """Mixes the voices into one seamless loop.
+
+    Whatever rings past the end (the echo) carries over to the start, so the join is not heard.
+    """
+    beat = 60.0 / bpm
+    length = round(32 * beat * RATE)
+    length += length % 2
+    loop = [0.0] * length
+
+    def put(samples, at, gain=1.0):
+        start = round(at * beat * RATE)
+        for i, value in enumerate(samples):
+            loop[(start + i) % length] += value * gain
+
+    for notes_of, voice in voices:
+        assert sum(beats for _, beats in notes_of) == 32, "a voice is not eight bars long"
+        at = 0.0
+        for name, beats in notes_of:
+            if name != "-":
+                samples = tone(beats * beat * 0.92, pitch(name), **voice)
+                put(samples, at)
+                if echo:
+                    put(samples, at + 0.75, echo)
+            at += beats
+    for every, offset, voice in drums:
+        hit = tone(**voice)
+        at = offset
+        while at < 32:
+            put(hit, at)
+            at += every
+    return loop
+
+
+def bgm_menu():
+    """Soft and cheerful: C, Am, F, G."""
+    melody = line("E5 G5 C6 G5  A5:1.5 G5:0.5 E5:2  F5 A5 C6 A5  G5:3 -  "
+                  "E5 G5 C6 G5  A5:1.5 B5:0.5 C6:2  A5 F5 D5 F5  E5:1.5 D5:0.5 C5:2")
+    bass = line("C3 G3 C3 G3  A2 E3 A2 E3  F2 C3 F2 C3  G2 D3 G2 D3  "
+                "C3 G3 C3 G3  A2 E3 A2 E3  F2 C3 G2 D3  C3 G3 C3:2")
+    return song(112, [(melody, dict(duty=0.25, volume=0.2, fade=0.6)),
+                      (bass, dict(shape="triangle", volume=0.24, fade=0.5))])
+
+
+def bgm_arcade():
+    """Quick and playful: Am, F, C, G, with a bouncing bass and drums."""
+    melody = line("A4:0.5 C5:0.5 E5:0.5 A5:0.5 G5 E5  F5:0.5 A5:0.5 C6:0.5 A5:0.5 F5 A5  "
+                  "G5:0.5 E5:0.5 C5:0.5 E5:0.5 G5 C6  B5:0.5 G5:0.5 D5:0.5 G5:0.5 B5:2  "
+                  "A5 E5:0.5 A5:0.5 C6 B5:0.5 A5:0.5  F5 C5:0.5 F5:0.5 A5 G5:0.5 F5:0.5  "
+                  "E5:0.5 G5:0.5 C6 G5:0.5 E5:0.5 G5  D5:0.5 G5:0.5 B5:0.5 D6:0.5 B5 G#5")
+    bass = []
+    for root, octave in [chord.split() for chord in ["A2 A3", "F2 F3", "C3 C4", "G2 G3"] * 2]:
+        bass += [(root, 0.5), (octave, 0.5)] * 4
+    drums = [(1.0, 0.5, dict(seconds=0.03, start=7000, shape="noise", volume=0.09)),
+             (2.0, 1.0, dict(seconds=0.08, start=1800, end=500, shape="noise", volume=0.14))]
+    return song(150, [(melody, dict(duty=0.5, volume=0.16, fade=0.5)),
+                      (bass, dict(shape="triangle", volume=0.24, fade=0.6))], drums)
+
+
+def bgm_space():
+    """Slow and floating: Dm, Bb, Gm, A, with arpeggios and an echo."""
+    melody = line("A5:3 F5  D5:2 F5:2  G5:3 Bb5  A5:4  D6:3 A5  Bb5:2 F5:2  G5 A5 Bb5 D6  C#6:2 A5:2")
+    arpeggio = []
+    for chord in ["D4 F4 A4 D5", "Bb3 D4 F4 Bb4", "G3 Bb3 D4 G4", "A3 C#4 E4 A4"] * 2:
+        arpeggio += [(name, 0.5) for name in chord.split()] * 2
+    bass = line("D2:4 Bb1:4 G1:4 A1:4 D2:4 Bb1:4 G1:4 A1:4")
+    return song(80, [(melody, dict(duty=0.125, volume=0.13, fade=0.7)),
+                     (arpeggio, dict(shape="triangle", volume=0.13, fade=0.8)),
+                     (bass, dict(shape="triangle", volume=0.2, fade=0.3))], echo=0.35)
+
+
+SOUNDS.update({"bgm_menu": bgm_menu, "bgm_arcade": bgm_arcade, "bgm_space": bgm_space})
 
 
 def write(name, samples):

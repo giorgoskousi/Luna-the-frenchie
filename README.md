@@ -26,6 +26,8 @@ There is no website: the server answers only under `/api/`.
   offers both.
 - **8-bit sounds** for buttons, Luna's bark and the games, with a 🔊 / 🔇 button on the home screen. A reminder's
   alarm is heard even when sounds are off.
+- **Chiptune music** in three loops: a gentle one for the menu, the tools and Luna Memory, a lively one for the action
+  games and a floating one for the invaders (and for every game in Space mode). It has its own 🎵 / 🔇 button.
 - **Greek and English**, **Retro / Space** themes, portrait and landscape.
 
 Settings, records, the dog and the calendar work offline and stay on the phone (`user://save_data.json`).
@@ -42,7 +44,7 @@ The app talks to `https://naughtyluna.com`. To use a local server, change `base_
 (Project → Export) with **Use Gradle Build** turned on, after Project → Install Android Build Template. It needs the
 export templates and the Android SDK. Keep keystores out of git.
 
-The sound effects in `mobile-app/assets/sounds/` are generated, not downloaded. To change them, edit and run
+The sound effects and music in `mobile-app/assets/sounds/` are generated, not downloaded. To change them, edit and run
 `python mobile-app/tools/make_sounds.py`.
 
 ### Widgets and notifications

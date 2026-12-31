@@ -78,6 +78,12 @@ custom_minimum_size = Vector2(56, 56)
 layout_mode = 2
 text = "🔊"
 
+[node name="MusicButton" type="Button" parent="SafeArea/Root/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 56)
+layout_mode = 2
+text = "🎵"
+
 [node name="AccountButton" type="Button" parent="SafeArea/Root/TopBar"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 56)

@@ -32,7 +32,7 @@ There is no website: the server answers only under `/api/`.
   "Luna Catch!" play a synth version of the lively tune; "Luna Frogger" keeps the original. It has its own
   switch and volume bar.
 - **Sound settings:** the ⚙️ button on the home screen opens a window with music and effects, each with on/off and a
-  0-100% volume bar. The choices are saved.
+  0-100% volume bar. The bars start at 70%, the normal level; 100% is a little louder (+5 dB). The choices are saved.
 - **Greek and English**, **Retro / Space** themes, portrait and landscape. One button on the home screen switches
   the language (🌐 GR / EN) and one the theme (☀️ Retro / 🚀 Space); each shows what is on.
 

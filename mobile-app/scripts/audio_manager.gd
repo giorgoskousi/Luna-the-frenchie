@@ -28,10 +28,11 @@ const SCREEN_MUSIC := {
 const SPACE_MODE_MUSIC := {
 	"game_run_luna": "arcade_space", "game_catch": "arcade_space", "game_frogger": "arcade",
 }
-# The levels with the volume bars at 100%.
+# The normal levels, with the volume bars at LocalStore.DEFAULT_VOLUME.
 const MUSIC_DB := -6.0
 const SFX_DB := -9.0  # so that no effect stands out over the music
 const SILENCE_DB := -50.0
+const BOOST_DB := 5.0  # what a bar at 100% adds to the normal level
 const FADE_SECONDS := 0.5
 ## Set this meta on a button that has a sound of its own, or none.
 const SILENT := "silent"
@@ -72,9 +73,12 @@ func play(sound: String, restart: bool = true) -> void:
 	player.play()
 
 
-## A volume bar (0 to 1) as decibels under `full`; 0 is silent.
-func _db(full: float, volume: float) -> float:
-	return full + linear_to_db(maxf(volume, 0.0001))
+## A volume bar (0 to 1) as decibels around the `normal` level; 0 is silent.
+func _db(normal: float, volume: float) -> float:
+	var usual := LocalStore.DEFAULT_VOLUME
+	if volume <= usual:
+		return normal + linear_to_db(maxf(volume / usual, 0.0001))
+	return normal + BOOST_DB * (volume - usual) / (1.0 - usual)
 
 
 func _music_db() -> float:

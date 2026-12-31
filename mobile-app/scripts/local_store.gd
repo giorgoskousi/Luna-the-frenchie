@@ -14,6 +14,8 @@ const THEMES: Array[String] = ["retro", "space"]
 const GAMES: Array[String] = ["runner", "space", "frogger", "catch", "memory"]
 const CATEGORIES: Array[String] = ["birthday", "doctor", "personal", "pet"]
 const TOP_SIZE := 10
+# Where the volume bars start. The app's normal level is here; above it is louder.
+const DEFAULT_VOLUME := 0.7
 # Everybody has Luna's birthday: it is not stored and cannot be deleted.
 const LUNA_BIRTHDAY := {
 	"id": 0, "title": "", "category": "pet", "day": "2023-08-14", "hour": 10, "minute": 0,
@@ -70,19 +72,19 @@ var music: bool:
 
 ## How loud, from 0 to 1.
 var music_volume: float:
-	get: return clampf(data.settings.music_volume, 0.0, 1.0)
+	get: return clampf(data.settings.music_level, 0.0, 1.0)
 	set(value):
 		if not is_equal_approx(value, music_volume):
-			data.settings.music_volume = clampf(value, 0.0, 1.0)
+			data.settings.music_level = clampf(value, 0.0, 1.0)
 			save()
 			volume_changed.emit()
 
 
 var sfx_volume: float:
-	get: return clampf(data.settings.sfx_volume, 0.0, 1.0)
+	get: return clampf(data.settings.sfx_level, 0.0, 1.0)
 	set(value):
 		if not is_equal_approx(value, sfx_volume):
-			data.settings.sfx_volume = clampf(value, 0.0, 1.0)
+			data.settings.sfx_level = clampf(value, 0.0, 1.0)
 			save()
 			volume_changed.emit()
 
@@ -103,7 +105,7 @@ func _defaults() -> Dictionary:
 	return {
 		"version": 1,
 		"settings": {"language": "el", "theme": "retro", "sound": true, "music": true,
-				"sfx_volume": 1.0, "music_volume": 1.0},
+				"sfx_level": DEFAULT_VOLUME, "music_level": DEFAULT_VOLUME},
 		"records": {"runner": [], "space": [], "frogger": [], "catch": [], "memory": []},
 		"dog": {},
 		"reminders": [],
@@ -125,6 +127,17 @@ func load_data() -> void:
 		push_warning("save_data.json was unreadable; moved to .bak")
 		return
 	_merge(data, parsed)
+	_convert_old_volumes(data.settings)
+
+
+## Until the bars got room above the normal level, 1.0 was the normal one ("music_volume",
+## "sfx_volume"). Converted, so that the app sounds as loud as before.
+func _convert_old_volumes(settings: Dictionary) -> void:
+	for kind: String in ["music", "sfx"]:
+		var old: Variant = settings.get(kind + "_volume")
+		if old is float:
+			settings[kind + "_level"] = old * DEFAULT_VOLUME
+		settings.erase(kind + "_volume")
 
 
 ## Copies saved values over the defaults, so keys added in later versions still exist.

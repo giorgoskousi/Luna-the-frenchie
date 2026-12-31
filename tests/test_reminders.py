@@ -1,20 +1,14 @@
-"""The calendar, and the hourly check that sends what is due."""
+"""The calendar API, and what is left of the old notifications."""
 
 from datetime import datetime
 
 import pytest
 from sqlalchemy import create_engine, inspect, text
 
-from backend import notifications, reminders
+from backend import reminders
+from backend.database import SessionLocal
 from backend.drop_bookings import drop_bookings
-from backend.generate_vapid import vapid_keys
-
-CRON = {"Authorization": "Bearer test-cron_secret"}
-DEVICE = {
-    "endpoint": "https://fcm.googleapis.com/fcm/send/abc",
-    "keys": {"p256dh": "p" * 40, "auth": "a" * 16},
-    "lang": "en",
-}
+from backend.old_notifications import forget_old_notifications
 
 
 @pytest.fixture
@@ -22,29 +16,15 @@ def clock(monkeypatch):
     """Sets the time in Greece."""
 
     def set_time(*args):
-        for module in (reminders, notifications):
-            monkeypatch.setattr(module, "now", lambda: datetime(*args))
+        monkeypatch.setattr(reminders, "now", lambda: datetime(*args))
 
     set_time(2030, 3, 10, 8)
     return set_time
 
 
-@pytest.fixture
-def sent(monkeypatch):
-    pushes, mails = [], []
-    monkeypatch.setattr(notifications, "send_push", lambda device, message: pushes.append(message) or "sent")
-    monkeypatch.setattr(notifications, "send_email", lambda *mail: mails.append(mail) or True)
-    monkeypatch.setattr(notifications, "RESEND_API_KEY", "test-key")
-    return pushes, mails
-
-
 def add(client, **changes):
     reminder = {"title": "Dentist", "category": "doctor", "day": "2030-03-10", "hour": 10, "note": "Bring the X-ray"}
     return client.post("/api/reminders", json=reminder | changes)
-
-
-def run(client):
-    return client.post("/api/reminders/run-notifications", headers=CRON).json()["due"]
 
 
 def test_own_reminders_and_lunas_birthday(user, clock):
@@ -76,63 +56,6 @@ def test_calendar_file(user, clock):
     assert all(len(line.encode()) <= 75 for line in reply.text.split("\r\n"))
 
 
-def test_the_check_needs_the_secret(client, monkeypatch):
-    url = "/api/reminders/run-notifications"
-    assert client.post(url).status_code == 401
-    assert client.post(url, headers={"Authorization": "Bearer wrong"}).status_code == 401
-    assert client.get(url, headers=CRON).status_code == 200
-    monkeypatch.setattr(notifications, "CRON_SECRET", None)
-    assert client.post(url, headers=CRON).status_code == 503
-
-
-def test_sent_at_its_hour_and_once_a_year(user, clock, sent):
-    pushes, mails = sent
-    add(user, yearly=True)
-    assert user.post("/api/reminders/subscriptions", json=DEVICE).status_code == 204
-    user.put("/api/reminders/email", json={"email": "maria@example.com", "lang": "en"})
-    link = mails.pop()[2]
-    token = link.split("?confirm=")[1].split('"')[0]
-
-    clock(2030, 3, 10, 9, 59)
-    assert run(user) == 0
-
-    # Not confirmed yet: only the notification goes out.
-    clock(2030, 3, 10, 10, 0)
-    assert run(user) == 1
-    assert [(p["title"], p["body"]) for p in pushes] == [("Dentist", "Bring the X-ray")]
-    assert mails == []
-    assert run(user) == 0
-
-    assert user.post("/api/reminders/email/confirm", json={"token": token}).status_code == 204
-    clock(2031, 3, 10, 14)
-    assert run(user) == 1
-    assert len(pushes) == 2
-    assert (mails[0][0], mails[0][1]) == ("maria@example.com", "Reminder: Dentist")
-
-
-def test_lunas_birthday_reaches_everyone_with_notifications(user, clock, sent):
-    pushes, _ = sent
-    user.post("/api/reminders/subscriptions", json=DEVICE)
-    clock(2030, 8, 14, 10)
-    assert run(user) == 2  # Maria's and the administrator's
-    assert [p["title"] for p in pushes] == ["Luna's birthday 🎂"]  # the administrator has no device
-    assert run(user) == 1  # theirs waits, in case they turn notifications on today
-
-
-def test_failures_are_tried_again(user, clock, monkeypatch):
-    add(user)
-    user.post("/api/reminders/subscriptions", json=DEVICE)
-    monkeypatch.setattr(notifications, "send_push", lambda device, message: "failed")
-    clock(2030, 3, 10, 10)
-    assert run(user) == 1
-    assert run(user) == 1
-    monkeypatch.setattr(notifications, "send_push", lambda device, message: "gone")
-    run(user)
-    assert user.get("/api/admin/stats").status_code == 403
-    with notifications.SessionLocal() as db:
-        assert db.query(notifications.PushSubscription).count() == 0
-
-
 def test_29_february(user, clock):
     clock(2028, 2, 29, 8)
     add(user, day="2028-02-29", yearly=True)
@@ -140,19 +63,17 @@ def test_29_february(user, clock):
     assert len(user.get("/api/reminders/today").json()) == 1
 
 
-def test_only_real_push_services(user):
-    for endpoint in ("http://fcm.googleapis.com/x", "https://127.0.0.1/x", "https://evil.example/x",
-                     "https://fcm.googleapis.com.evil.example/x"):
-        assert user.post("/api/reminders/subscriptions", json=DEVICE | {"endpoint": endpoint}).status_code == 422
-
-
-def test_generated_keys_work_with_the_push_library():
-    from py_vapid import Vapid
-
-    public, private = vapid_keys()
-    assert len(public) == 87 and len(private) == 43
-    headers = Vapid.from_string(private).sign({"sub": "mailto:a@example.com", "aud": "https://fcm.googleapis.com"})
-    assert public in headers["Authorization"]
+def test_old_notification_rows_go_with_the_account():
+    """A database from before still has these tables; a new one does not."""
+    with SessionLocal() as db:
+        forget_old_notifications(db, 1)  # no tables, nothing to do
+        for table in ("push_subscriptions", "reminder_emails"):
+            db.execute(text(f"CREATE TABLE {table} (user_id INTEGER)"))
+            db.execute(text(f"INSERT INTO {table} VALUES (1), (2)"))
+        forget_old_notifications(db, 1)
+        for table in ("push_subscriptions", "reminder_emails"):
+            assert db.scalars(text(f"SELECT user_id FROM {table}")).all() == [2]
+        db.rollback()
 
 
 def test_the_old_appointments_table_is_dropped():

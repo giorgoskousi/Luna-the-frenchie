@@ -1,7 +1,7 @@
 """Personal reminders: the table, the rules, the API and the calendar (.ics) file.
 
-Everybody also has Luna's birthday, a built-in reminder that cannot be deleted. Sending the
-notifications is in notifications.py.
+Everybody also has Luna's birthday, a built-in reminder that cannot be deleted. The server sends
+nothing by itself: the app notifies from the calendar it keeps on the phone.
 """
 
 from datetime import date, datetime, timedelta, timezone
@@ -22,7 +22,7 @@ NOTE_MAX = 500
 PER_USER = 200
 LUNA_BIRTHDAY = date(2023, 8, 14)
 LUNA_HOUR = 10
-# The built-in reminder has no title of its own: the page, the email and the file have theirs.
+# The built-in reminder has no title of its own: the client and the file have theirs.
 LUNA_TITLE = {"el": "Γενέθλια της Luna 🎂", "en": "Luna's birthday 🎂"}
 
 
@@ -45,8 +45,6 @@ class Reminder(Base):
     note: Mapped[str] = mapped_column(Text, default="")
     yearly: Mapped[bool] = mapped_column(default=False)
     builtin: Mapped[bool] = mapped_column(default=False)
-    # The year whose notification has gone out, so it is never sent twice.
-    sent_year: Mapped[int | None]
 
 
 def now() -> datetime:
@@ -83,13 +81,10 @@ def add_luna_birthdays(db: Session, user_ids: list[int]) -> None:
     missing = [user_id for user_id in user_ids if user_id not in have]
     if not missing:
         return
-    today = now()
-    # Added after the hour of this year's party: it starts next year.
-    gone = (today.month, today.day) > (LUNA_BIRTHDAY.month, LUNA_BIRTHDAY.day)
     db.add_all(
         Reminder(
             user_id=user_id, title="", category=Category.PET, day=LUNA_BIRTHDAY, hour=LUNA_HOUR,
-            yearly=True, builtin=True, sent_year=today.year if gone else None,
+            yearly=True, builtin=True,
         )
         for user_id in missing
     )
@@ -182,10 +177,6 @@ def create_reminder(data: ReminderIn, user: CurrentUser, db: Db):
     if db.scalar(select(func.count()).where(Reminder.user_id == user.id)) >= PER_USER:
         raise HTTPException(409, "too_many")
     reminder = Reminder(user_id=user.id, **data.model_dump())
-    # A yearly date whose hour has passed today starts next year, not at the next check.
-    today = now()
-    if data.yearly and falls_on(reminder, today.date()) and data.hour < today.hour:
-        reminder.sent_year = today.year
     db.add(reminder)
     db.commit()
     return describe(reminder)

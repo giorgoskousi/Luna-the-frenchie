@@ -10,7 +10,7 @@ from .chat import forget_user as forget_chat
 from .frogger_scores import FroggerScore
 from .memory_scores import MemoryScore
 from .models import Score
-from .notifications import forget_notifications
+from .old_notifications import forget_old_notifications
 from .reminders import Reminder
 from .space_scores import SpaceScore
 from .users import COOKIE_NAME, CurrentUser, Db, password_matches
@@ -31,7 +31,7 @@ def delete_account(data: Confirmation, user: CurrentUser, db: Db, response: Resp
         raise HTTPException(403, "bad_password")
 
     db.execute(delete(Reminder).where(Reminder.user_id == user.id))
-    forget_notifications(db, user.id)
+    forget_old_notifications(db, user.id)
     db.execute(delete(DogProfile).where(DogProfile.user_id == user.id))
     # Leaderboards hold only the name. Compared here: SQLite cannot lower-case Greek.
     for table in (Score, SpaceScore, FroggerScore, CatchScore, MemoryScore):

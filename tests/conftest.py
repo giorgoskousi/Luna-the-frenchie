@@ -14,7 +14,7 @@ os.environ["ADMIN_USERNAME"] = "admin"  # whatever the developer's .env says
 import pytest
 from fastapi.testclient import TestClient
 
-from backend import chat, notifications, weather
+from backend import chat, weather
 from backend.database import Base, SessionLocal, engine
 from backend.main import app
 from backend.users import ensure_admin
@@ -36,13 +36,6 @@ def clean_slate(monkeypatch):
 
     monkeypatch.setattr(chat, "GEMINI_API_KEY", "test-key")
     monkeypatch.setattr(chat, "ask_gemini", no_network)
-    notifications._confirmations.clear()
-    notifications._reminder_mails.clear()
-    monkeypatch.setattr(notifications, "RESEND_API_KEY", None)
-    monkeypatch.setattr(notifications, "urlopen", no_network)
-    monkeypatch.setattr(notifications, "webpush", no_network)
-    for name in ("VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY", "VAPID_EMAIL", "CRON_SECRET"):
-        monkeypatch.setattr(notifications, name, f"test-{name.lower()}")
     monkeypatch.setattr(weather, "urlopen", no_network)
     monkeypatch.setattr(weather, "WEATHER_API_KEY", "test-key")
 

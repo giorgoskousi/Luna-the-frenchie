@@ -10,7 +10,6 @@ from .catch_scores import CatchScore
 from .frogger_scores import FroggerScore
 from .memory_scores import MemoryScore
 from .models import Score
-from .notifications import PushSubscription
 from .reminders import Category, Reminder
 from .space_scores import SpaceScore
 from .users import Db, User, require_admin
@@ -32,7 +31,6 @@ class TopScore(BaseModel):
 class Stats(BaseModel):
     users: int
     reminders: int
-    devices: int
     popular_category: PopularCategory | None
     top_score: TopScore | None
 
@@ -58,7 +56,6 @@ def stats(db: Db):
     return {
         "users": db.scalar(select(func.count()).select_from(User)),
         "reminders": db.scalar(select(func.count()).select_from(Reminder).where(own)),
-        "devices": db.scalar(select(func.count()).select_from(PushSubscription)),
         "popular_category": {"category": popular[0], "reminders": popular[1]} if popular else None,
         "top_score": best,
     }

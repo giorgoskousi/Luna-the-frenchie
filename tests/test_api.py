@@ -110,7 +110,6 @@ def test_admin_statistics(user):
     assert user.get("/api/admin/stats").json() == {
         "users": 2,
         "reminders": 1,
-        "devices": 0,
         "popular_category": {"category": "pet", "reminders": 1},
         "top_score": {"score": 700, "name": "admin", "game": "space"},
     }
@@ -180,7 +179,6 @@ def test_an_ordinary_account_is_never_promoted(client, monkeypatch):
 
 def test_deleting_an_account_erases_its_data(user):
     user.post("/api/reminders", json={"title": "Vet", "category": "pet", "day": "2090-05-01", "hour": 9})
-    user.put("/api/reminders/email", json={"email": "maria@example.com"})
     dog = {"name": "Rex", "weight": 10, "age": "adult", "activity": "normal"}
     user.put("/api/calculator/profile", json=dog)
     for board in ("scores", "space-scores", "frogger-scores", "catch-scores", "memory-scores"):
@@ -197,7 +195,6 @@ def test_deleting_an_account_erases_its_data(user):
     # The freed name and id go to someone new, whom the old session must not reach.
     user.post("/api/auth/register", json={"username": "Maria", "password": "password123"})
     assert [r["builtin"] for r in user.get("/api/reminders").json()] == [True]  # only Luna's birthday
-    assert user.get("/api/reminders/email").json()["email"] == ""
     assert user.get("/api/calculator/profile").json() == {"dog": None}
     user.cookies.clear()
     user.cookies.set("session", old_session)

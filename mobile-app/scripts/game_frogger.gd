@@ -110,6 +110,7 @@ func move(direction: Vector2i) -> void:
 	row = new_row
 	x = new_x
 	_hop = 0.12
+	AudioManager.play("jump")
 	if row < _best_row:
 		_score += STEP_POINTS
 		_best_row = row
@@ -132,6 +133,7 @@ func _pace() -> float:
 
 func _lose_life(splash: bool) -> void:
 	lives -= 1
+	AudioManager.play("hit")
 	_hurt = RESPAWN_AFTER
 	_splash = splash
 
@@ -171,6 +173,7 @@ func step(delta: float) -> bool:
 
 	if row == 0 and absf(x + LUNA_WIDTH / 2.0 - (bowl + 10.0)) < 16.0:
 		_score += BOWL_POINTS
+		AudioManager.play("pickup")
 		_popup = Vector2(bowl + 10.0, 26.0)
 		_popup_age = 0.0
 		level += 1

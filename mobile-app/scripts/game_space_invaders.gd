@@ -166,6 +166,7 @@ func step(delta: float) -> bool:
 	if firing and _cooldown <= 0.0:
 		shots.append(Vector2(ship_x + _textures["ship"].get_width() / 2.0 - 1.0, SHIP_Y - 4.0))
 		_cooldown = SHOT_PAUSE
+		AudioManager.play("shoot")
 
 	_move_fleet(delta)
 	_bomb_in -= delta
@@ -241,6 +242,7 @@ func _move_shots(delta: float) -> void:
 		var flying := Rect2(shots[i], Vector2(2, 6))
 		if _bone_x != INF and flying.intersects(Rect2(Vector2(_bone_x, 8), _textures["gold_bone"].get_size())):
 			_score += BONE_POINTS
+			AudioManager.play("pickup")
 			_bone_x = INF
 			shots.remove_at(i)
 			continue
@@ -248,6 +250,7 @@ func _move_shots(delta: float) -> void:
 		for j in fleet.size():
 			if not gone and flying.intersects(_rect_of(fleet[j])):
 				_score += fleet[j].points
+				AudioManager.play("hit")
 				fleet.remove_at(j)
 				gone = true
 				break
@@ -265,6 +268,7 @@ func _move_bombs(delta: float) -> void:
 		var gone := _hit_shield(falling) or bombs[i].y >= WORLD.y
 		if not gone and _time >= _safe_until and falling.intersects(body):
 			lives -= 1
+			AudioManager.play("hit")
 			_safe_until = _time + SAFE_AFTER_HIT
 			gone = true
 		if gone:

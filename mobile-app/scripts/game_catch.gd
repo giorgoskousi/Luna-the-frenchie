@@ -136,10 +136,12 @@ func step(delta: float) -> bool:
 		if reach.intersects(_box(item)):
 			if item.points > 0:
 				_score = mini(_score + item.points, MAX_SCORE)
+				AudioManager.play("pickup")
 				_popups.append({"text": "+%d" % item.points, "at": item.at, "color": item.color, "left": 0.7})
 				items.remove_at(i)
 			elif _time >= _safe_until:
 				lives -= 1
+				AudioManager.play("hit")
 				_safe_until = _time + SAFE_AFTER_HIT
 				_popups.append({"text": "-♥", "at": item.at, "color": Color("ff5252"), "left": 0.7})
 				items.remove_at(i)

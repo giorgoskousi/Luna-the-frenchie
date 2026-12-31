@@ -66,6 +66,7 @@ func _ready() -> void:
 	_touch.gui_input.connect(_on_touch)
 	_jump.button_down.connect(_press)
 	_jump.button_up.connect(_release)
+	_jump.set_meta(AudioManager.SILENT, true)  # the jump itself is heard
 	_jump.text = UI.pick(["⬆ Άλμα", "⬆ Jump"])
 	super()
 
@@ -238,9 +239,11 @@ func _on_item_touched(_body: Node2D, area: Area2D) -> void:
 		return
 	var points: int = area.get_meta("points")
 	if points == 0:
+		AudioManager.play("hit")
 		finish_game()
 		return
 	_treat_points += points
+	AudioManager.play("pickup")
 	_show_points(points, Color(TREATS[area.get_meta("kind")].color))
 	area.queue_free()
 

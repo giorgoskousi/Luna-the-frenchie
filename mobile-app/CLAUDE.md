@@ -19,6 +19,8 @@ Godot 4.8 (GDScript), renderer Mobile, Android κινητά και tablets. Βά
 - **Η Luna στα εργαλεία:** στον Υπολογιστή Τροφής και στον Καιρό το αποτέλεσμα το λέει η Luna (`grows = true`).
   Στο chat, σε landscape, το συννεφάκι πάει δεξιά πάνω από την ερώτηση (`place_bubble`).
 - **Μικρή Luna:** `luna.tscn` με `sitting = true` (εικόνες `luna-sit-*`), όπως στο Ημερολόγιο.
+- **Ήχοι:** μόνο μέσω του Autoload `AudioManager` (`play("όνομα")`). Τα κουμπιά κάνουν κλικ μόνα τους· όποιο έχει
+  δικό του ήχο παίρνει `set_meta(AudioManager.SILENT, true)`. Τα `.wav` τα φτιάχνει το `tools/make_sounds.py`.
 - **Chat:** το `Api` κρατά τα τελευταία 6 μηνύματα και τα στέλνει ως `history`.
 - **Ειδοποιήσεις:** Autoload `Alarms` (όσο η εφαρμογή είναι ανοιχτή). Με κλειστή εφαρμογή, native
   ειδοποιήσεις Android (`addons/luna_android`).

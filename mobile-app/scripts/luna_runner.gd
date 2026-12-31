@@ -33,6 +33,7 @@ func step(delta: float) -> void:
 	_pressed_for += delta
 	if is_on_floor() and _pressed_for < JUMP_MEMORY:
 		velocity.y = -JUMP_SPEED
+		AudioManager.play("jump")
 		_pressed_for = INF
 	velocity.y += GRAVITY * delta
 	move_and_slide()

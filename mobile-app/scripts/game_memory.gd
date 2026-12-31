@@ -81,6 +81,11 @@ func hud_extra() -> String:
 	return UI.pick(["Κινήσεις %d", "Moves %d"]) % moves + " · %d:%02d" % [floori(seconds / 60.0), int(seconds) % 60]
 
 
+## A finished board is a win: the last pair's sound is enough.
+func end_sound() -> String:
+	return ""
+
+
 func result_text() -> String:
 	return UI.pick(["Τα βρήκες όλα!\nΚινήσεις: %d · Χρόνος: %d δευτ.\n", "You found them all!\nMoves: %d · Time: %d s\n"]) \
 			% [moves, int(seconds)]
@@ -143,6 +148,7 @@ func turn(card: Card) -> void:
 	if state != State.PLAYING or card.face_up or card.matched or _open.size() >= 2:
 		return
 	card.flip(true)
+	AudioManager.play("click")
 	_open.append(card)
 	if _open.size() < 2:
 		return
@@ -154,6 +160,7 @@ func turn(card: Card) -> void:
 		found.mark_matched()
 	_open.clear()
 	matched += 1
+	AudioManager.play("match")
 	if matched == LEVELS[level].pairs:
 		_final = total_points()
 		_wait = WIN_SECONDS

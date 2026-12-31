@@ -3,6 +3,7 @@ extends Node
 
 signal language_changed(language: String)
 signal theme_changed(theme: String)
+signal sound_changed(on: bool)
 signal reminders_changed
 
 const SAVE_PATH := "user://save_data.json"
@@ -47,6 +48,15 @@ var theme: String:
 			theme_changed.emit(value)
 
 
+var sound: bool:
+	get: return data.settings.sound
+	set(value):
+		if value != sound:
+			data.settings.sound = value
+			save()
+			sound_changed.emit(value)
+
+
 func _ready() -> void:
 	load_data()
 
@@ -54,7 +64,7 @@ func _ready() -> void:
 func _defaults() -> Dictionary:
 	return {
 		"version": 1,
-		"settings": {"language": "el", "theme": "retro"},
+		"settings": {"language": "el", "theme": "retro", "sound": true},
 		"records": {"runner": [], "space": [], "frogger": [], "catch": [], "memory": []},
 		"dog": {},
 		"reminders": [],

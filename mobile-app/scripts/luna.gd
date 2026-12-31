@@ -63,6 +63,7 @@ func _ready() -> void:
 
 
 func say(line: Callable) -> void:
+	AudioManager.play("bark", false)
 	_line = line
 	_speech.text = line.call()
 	_speech.visible_characters = 0
@@ -153,6 +154,7 @@ func _on_picture_input(event: InputEvent) -> void:
 	# The picture is square and centred; taps beside it do not count.
 	var side := minf(_picture.size.x, _picture.size.y)
 	if Rect2((_picture.size - Vector2(side, side)) / 2.0, Vector2(side, side)).has_point(event.position):
+		AudioManager.play("bark", false)
 		_jump()
 		petted.emit()
 

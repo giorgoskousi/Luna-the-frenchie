@@ -18,6 +18,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 LocalStore="*res://scripts/local_store.gd"
+AudioManager="*res://scripts/audio_manager.gd"
 Api="*res://scripts/api_client.gd"
 UI="*res://scripts/ui.gd"
 Alarms="*res://scripts/alarms.gd"

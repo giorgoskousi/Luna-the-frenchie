@@ -54,6 +54,7 @@ const PET_LINES := [
 @onready var _retro: Button = %RetroButton
 @onready var _space: Button = %SpaceButton
 @onready var _account: Button = %AccountButton
+@onready var _sound: Button = %SoundButton
 @onready var _luna: BoxContainer = %Luna
 @onready var _account_panel: Control = %AccountPanel
 @onready var _buttons := {
@@ -70,6 +71,8 @@ func _ready() -> void:
 	_retro.pressed.connect(_set_theme.bind("retro"))
 	_space.pressed.connect(_set_theme.bind("space"))
 	_account.pressed.connect(_account_panel.open)
+	_sound.pressed.connect(_toggle_sound)
+	_show_sound()
 	for section: String in SECTION_SCENES:
 		_buttons[section].pressed.connect(_open_section.bind(section))
 	_luna.petted.connect(_on_petted)
@@ -129,6 +132,16 @@ func _set_language(language: String) -> void:
 func _set_theme(theme_name: String) -> void:
 	LocalStore.theme = theme_name
 	_apply_theme()
+
+
+func _toggle_sound() -> void:
+	LocalStore.sound = not LocalStore.sound
+	AudioManager.play("click")  # heard only when it has just been turned on
+	_show_sound()
+
+
+func _show_sound() -> void:
+	_sound.text = "🔊" if LocalStore.sound else "🔇"
 
 
 func _on_language_changed(_language: String) -> void:

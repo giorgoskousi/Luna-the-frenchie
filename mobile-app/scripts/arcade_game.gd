@@ -48,6 +48,10 @@ func step(_delta: float) -> bool:
 func layout_game() -> void:
 	pass
 
+## The sound of the game ending ("" for none).
+func end_sound() -> String:
+	return "gameover"
+
 ## Anything to show next to the score, such as the level.
 func hud_extra() -> String:
 	return ""
@@ -134,6 +138,7 @@ func _show_panel(message: Array, button: Array, game_over := false) -> void:
 
 func finish_game() -> void:
 	state = State.OVER
+	AudioManager.play(end_sound())
 	get_tree().call_group("touch_buttons", "release")
 	var points := score()
 	var place := LocalStore.add_record(game_id(), points, Api.username)

@@ -21,7 +21,8 @@ There is no website: the server answers only under `/api/`.
   reminder. A tap opens the app.
 - **Food calculator:** daily calories, dry food and water, worked out on the phone.
 - **Weather** and **"Ask Luna (AI)":** through the API. On the weather and food calculator screens Luna says the
-  result herself. Held sideways, the chat shows her on the left, with her answer over the question on the right.
+  result herself. The weather screen has buttons for Athens and Thessaloniki, and ⭐ Save keeps a place of your own as a third one
+  below them (saving another replaces it). Held sideways, the chat shows her on the left, with her answer over the question on the right.
 - **Log in:** for accounts that already exist. The app has no sign-up or account deletion screen yet; the API
   offers both.
 - **8-bit sounds** for buttons, Luna's bark and the games, with a 🔊 / 🔇 button on the home screen. A reminder's

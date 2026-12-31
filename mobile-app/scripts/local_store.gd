@@ -67,6 +67,14 @@ var music: bool:
 			music_changed.emit(value)
 
 
+## The place saved on the weather screen: {query, el, en}, or {} if there is none.
+var favorite_city: Dictionary:
+	get: return data.settings.get("favorite_city", {})
+	set(value):
+		data.settings["favorite_city"] = value
+		save()
+
+
 func _ready() -> void:
 	load_data()
 

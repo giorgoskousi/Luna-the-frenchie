@@ -2,6 +2,7 @@ extends "res://scripts/board_game.gd"
 ## Luna Frogger, with the website's rules: over the road and the river to the bowl.
 
 const PixelArt := preload("res://scripts/pixel_art.gd")
+const Cars := preload("res://scripts/frogger_cars.gd")
 const CELL := 20.0  # one hop, and the height of a lane
 const START_ROW := 9  # rows count from the top, where the bowl is (row 0)
 const START_X := 152.0
@@ -19,10 +20,10 @@ const LOGS := [
 	{"row": 3, "speed": 24.0, "width": 64.0, "period": 112.0},
 ]
 const TRAFFIC := [
-	{"row": 5, "speed": -50.0, "kind": "bike", "width": 18.0, "period": 140.0},
-	{"row": 6, "speed": 38.0, "kind": "car_red", "width": 32.0, "period": 138.0},
-	{"row": 7, "speed": -32.0, "kind": "car_yellow", "width": 32.0, "period": 124.0},
-	{"row": 8, "speed": 44.0, "kind": "bike", "width": 18.0, "period": 156.0},
+	{"row": 5, "speed": -50.0, "width": 32.0, "period": 140.0},
+	{"row": 6, "speed": 38.0, "width": 32.0, "period": 138.0},
+	{"row": 7, "speed": -32.0, "width": 32.0, "period": 124.0},
+	{"row": 8, "speed": 44.0, "width": 32.0, "period": 156.0},
 ]
 const BOWLS := [40.0, 96.0, 150.0, 204.0, 260.0]
 const MOVES := {KEY_UP: Vector2i(0, -1), KEY_DOWN: Vector2i(0, 1), KEY_LEFT: Vector2i(-1, 0), KEY_RIGHT: Vector2i(1, 0)}
@@ -41,10 +42,12 @@ var _splash := false
 var _popup := Vector2.ZERO
 var _popup_age := 9.0
 var _textures := {}
+var _cars := Cars.textures(false)
+var _cars_left := Cars.textures(true)  # for the lanes going left
 
 
 func _ready() -> void:
-	for art: String in ["luna_front", "car_red", "car_yellow", "bike", "bone"]:
+	for art: String in ["luna_front", "bone"]:
 		_textures[art] = PixelArt.texture(art)
 	for direction: Array in [["Up", Vector2i(0, -1)], ["Down", Vector2i(0, 1)],
 			["Left", Vector2i(-1, 0)], ["Right", Vector2i(1, 0)]]:
@@ -192,8 +195,6 @@ func draw_world() -> void:
 	rect(Color("4a4d5e"), 0, CELL * 5, WORLD.x, CELL * 4)
 	rect(Color("6cb35c"), 0, CELL * 9, WORLD.x, CELL)
 	for left in range(0, 320, 32):
-		for line: int in [6, 7, 8]:
-			rect(Color("e9e1d6"), left + 6, CELL * line - 1, 14, 2)
 		for line: int in [1, 2, 3]:
 			rect(Color("8ecfe3"), fposmod(left + _shift * 8.0 + line * 11, WORLD.x - 8), CELL * line + 4, 8, 2)
 		rect(Color("93cf74"), left + 4, CELL * 4 + 4, 6, 3)
@@ -220,17 +221,18 @@ func draw_world() -> void:
 				if visible_part.has_area():
 					_board.draw_rect(visible_part, part[0])
 
-	for lane: Dictionary in TRAFFIC:
-		var picture: Texture2D = _textures[lane.kind]
-		var y: float = lane.row * CELL + floorf((CELL - picture.get_height()) / 2.0)
-		for left in positions(lane):
-			var seen := field.intersection(Rect2(roundf(left), y, lane.width, picture.get_height()))
-			if not seen.has_area():
-				continue
-			var source := Rect2(seen.position.x - roundf(left), 0, seen.size.x, seen.size.y)
-			if lane.speed < 0:  # facing the way it drives
-				source = Rect2(lane.width - source.position.x, 0, -source.size.x, source.size.y)
-			_board.draw_texture_rect_region(picture, seen, source)
+	for number in TRAFFIC.size():
+		var lane: Dictionary = TRAFFIC[number]
+		var cars := _cars_left if lane.speed < 0 else _cars  # facing the way it drives
+		var lefts := positions(lane)
+		for i in lefts.size():
+			# Each car keeps its colour, and neighbouring lanes differ.
+			var picture: Texture2D = cars[(number * 2 + i) % cars.size()]
+			var y: float = lane.row * CELL + floorf((CELL - picture.get_height()) / 2.0)
+			var seen := field.intersection(Rect2(roundf(lefts[i]), y, lane.width, picture.get_height()))
+			if seen.has_area():
+				var source := Rect2(seen.position - Vector2(roundf(lefts[i]), y), seen.size)
+				_board.draw_texture_rect_region(picture, seen, source)
 
 	var at := Vector2(roundf(x), row * CELL + 2 - (3 if _hop > 0.0 else 0))
 	if _hurt <= 0.0:

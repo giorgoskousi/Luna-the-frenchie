@@ -9,12 +9,6 @@ const COLORS := {
 # Space Invaders has its own shades.
 const SPACE_COLORS := {"C": "7de9ff", "S": "aab4c8", "G": "63f58b", "V": "c084fc", "O": "ff8a5b", "Y": "ffd54a"}
 const SPACE_ART := ["ship", "alien_violet", "alien_green", "alien_orange", "gold_bone"]
-const CAR := [  # "c" is the body colour
-	"........KKKKKKKKKK..............", ".......KcWWWKcWWWcK.............", "......KcWWWWKcWWWWcK............",
-	".....KcWWWWWKcWWWWWcK...........", ".KKKKKKKKKKKKKKKKKKKKKKKKKKKKK..", "KccccccccccccccccccccccccccccYK.",
-	"KRcccccccccKKcccccccccccccccccYK", "KccccccccccccccccccccccccccccccK", "KcccKKKKKcccccccccccccKKKKKccccK",
-	".KKKKDDDKKKKKKKKKKKKKKKDDDKKKKK.", "....KDMDK.............KDMDK.....", ".....KKK...............KKK......",
-]
 const LUNA_BODY := [
 	"...............KK.....KK..", "..............KPPK...KPPK.", "..............KPPK...KPPK.",
 	"..............KPPDK.KDPPK.", "..............KDPDKKKDPDK.", "..............KDDDBDDDDDK.",
@@ -89,14 +83,6 @@ const ART := {
 		"..KDDDKTTKDDDK..", "..KDDDWWWWDDDK..", ".KDKDDWWWWDDKDK.", ".KDKDDDWWDDDKDK.", ".KKKKDDKKDDKKKK.",
 		"....KKK..KKK....",
 	],
-	"car_red": CAR,
-	"car_yellow": CAR,
-	"bike": [
-		"........KKK.......", ".......KPPPK......", ".......KPPPK......", "........KKK..KK...",
-		"......KOOOK.KK....", ".....KOOOOOOK.....", "......KOOKKK......", "...KKKKDDKKRKKKK..",
-		"..K.RRRRRRRRR..K..", ".KKKK.KR.KR..KKKK.", "K.K..K.RR...K..K.K", "K.KK.K......K.KK.K",
-		"K....K......K....K", ".KKKK........KKKK.",
-	],
 	"ship": [
 		"......CCCCCCCCC......", "....CC.........CC....", "...C..KK.....KK..C...", "...C.KPPK...KPPK.C...",
 		"..C..KPBDKKKDDPK..C..", "..C..KDDDDDDDDDK..C..", "..C..KDWEDDDWEDK..C..", "..C..KDEEDDDEEDK..C..",
@@ -133,8 +119,6 @@ static func texture(name: String) -> ImageTexture:
 			var key: String = rows[y][x]
 			if key == ".":
 				continue
-			if key == "c":
-				key = "Y" if name == "car_yellow" else "R"
 			var shade: String = SPACE_COLORS[key] if name in SPACE_ART and SPACE_COLORS.has(key) else COLORS[key]
 			image.set_pixel(x, y, Color(shade))
 	return ImageTexture.create_from_image(image)

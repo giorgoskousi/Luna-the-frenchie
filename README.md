@@ -20,7 +20,8 @@ There is no website: the server answers only under `/api/`.
   line. "Luna & Weather" shows the weather of the last city looked up in the app (Athens at first) and today's
   reminder. A tap opens the app.
 - **Food calculator:** daily calories, dry food and water, worked out on the phone.
-- **Weather** and **"Ask Luna (AI)":** through the API.
+- **Weather** and **"Ask Luna (AI)":** through the API. On the weather and food calculator screens Luna says the
+  result herself. Held sideways, the chat shows her on the left, with her answer over the question on the right.
 - **Log in:** for accounts that already exist. The app has no sign-up or account deletion screen yet; the API
   offers both.
 - **Greek and English**, **Retro / Space** themes, portrait and landscape.

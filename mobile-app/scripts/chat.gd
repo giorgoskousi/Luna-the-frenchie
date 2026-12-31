@@ -19,6 +19,7 @@ const OFFLINE := ["Δεν βρίσκω τον server. Έχεις internet;", "I 
 @onready var _question: LineEdit = %QuestionEdit
 @onready var _send: Button = %SendButton
 @onready var _clear: Button = %ClearButton
+@onready var _form: VBoxContainer = %Form
 
 
 func title() -> Array:
@@ -40,6 +41,15 @@ func _ready() -> void:
 		var last: String = Api.chat_history.back().text
 		_luna.say(func() -> String: return last)
 	_update_clear()
+
+
+## Sideways: Luna on the left, her answer over the question on the right.
+func _layout() -> void:
+	super()
+	if size.x > size.y:
+		_luna.place_bubble(_form, 0)
+	else:
+		_luna.place_bubble(_luna, 1)
 
 
 func _update_clear() -> void:

@@ -11,7 +11,7 @@ const SECTION_SCENES := {
 }
 # [Greek, English]
 const BUTTON_TEXTS := {
-	"games": ["🎮 Παιχνίδια (3)", "🎮 Games (3)"],
+	"games": ["🎮 Παιχνίδια", "🎮 Games"],
 	"calendar": ["📅 Ημερολόγιο & Υπενθυμίσεις", "📅 Calendar & Reminders"],
 	"food": ["🍖 Υπολογιστής Τροφής", "🍖 Food Calculator"],
 	"weather": ["⛅ Τι καιρό κάνει;", "⛅ What's the weather?"],

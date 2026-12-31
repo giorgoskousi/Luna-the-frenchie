@@ -20,7 +20,7 @@ const OFFLINE := ["Δεν υπάρχει σύνδεση με τον server.", "C
 
 @onready var _city: LineEdit = %CityEdit
 @onready var _search: Button = %SearchButton
-@onready var _result: Label = %ResultLabel
+@onready var _luna: BoxContainer = %Luna
 # button -> [Greek name, English name]
 @onready var _cities := {
 	%AthensButton: ["Αθήνα", "Athens"],
@@ -39,7 +39,8 @@ func _ready() -> void:
 	super()
 	_city.placeholder_text = UI.pick(["Άλλη πόλη...", "Another city..."])
 	_search.text = UI.pick(["🔍 Αναζήτηση", "🔍 Search"])
-	_result.text = UI.pick(["Διάλεξε πόλη.", "Pick a city."])
+	sky.luna = _luna
+	_say(UI.pick(["Γαβ! Διάλεξε πόλη.", "Woof! Pick a city."]))
 	for button: Button in _cities:
 		button.text = UI.pick(_cities[button])
 		button.pressed.connect(_load.bind(_cities[button][1]))
@@ -47,25 +48,31 @@ func _ready() -> void:
 	_city.text_submitted.connect(_load)
 
 
+func _say(text: String) -> void:
+	_luna.say(func() -> String: return text)
+
+
 func _load(city: String) -> void:
 	if city.strip_edges().length() < 2:
-		_result.text = UI.pick(ERRORS["city_too_short"])
+		_say(UI.pick(ERRORS["city_too_short"]))
 		return
 	_latest += 1
 	var request := _latest
-	_result.text = UI.pick(["Ψάχνω...", "Looking..."])
+	_say(UI.pick(["Ψάχνω...", "Looking..."]))
 	var reply := await Api.get_weather(city)
 	if request != _latest:
 		return
 	if not reply.ok:
-		_result.text = UI.pick(ERRORS.get(reply.code, OFFLINE))
+		_say(UI.pick(ERRORS.get(reply.code, OFFLINE)))
 		return
 	LocalStore.data.settings["weather_city"] = city.strip_edges()
 	LocalStore.save()
 	var data: Dictionary = reply.data
 	var language := LocalStore.language
-	_result.text = "%s %s, %s\n%d°C · %s\n\n%s" % [
+	_say("%s %s, %s\n%d°C · %s\n%s" % [
 		ICONS.get(data.condition, "☁"), data.city[language], data.country[language],
 		roundi(data.temperature), data.description[language],
 		UI.pick(LUNA_SAYS.get(data.condition, LUNA_SAYS["cloudy"])),
-	]
+	])
+	await get_tree().process_frame  # the bubble takes its new height first
+	page.ensure_control_visible(_luna)  # upright, she is above the buttons

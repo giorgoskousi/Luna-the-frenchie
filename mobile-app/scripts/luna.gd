@@ -26,6 +26,10 @@ const MOUTH_SECONDS := 0.15
 @export var sitting := false
 ## Draws her this much lower than the ground line was worked out for.
 @export var drop := 0.0
+## The bubble is at least tall enough for this many whole lines (0: its usual height).
+@export var speech_lines := 0
+## The bubble grows to fit its text instead of scrolling.
+@export var grows := false
 
 @onready var _picture: TextureRect = %Picture
 @onready var _area: Control = %Area
@@ -50,6 +54,11 @@ func _ready() -> void:
 		_area.size_flags_vertical = Control.SIZE_FILL
 		_bubble.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_speech.custom_minimum_size = Vector2(0, 120)
+	if grows:
+		_speech.fit_content = true
+		_speech.scroll_active = false
+	if speech_lines > 0:
+		_fit_lines.call_deferred()  # after the screen has set its theme
 	_set_mouth(false)
 
 
@@ -60,6 +69,21 @@ func say(line: Callable) -> void:
 	_speech.scroll_to_line(0)
 	_typed_time = 0.0
 	_typing = true
+
+
+func _fit_lines() -> void:
+	var font := _speech.get_theme_font("normal_font")
+	var line := font.get_height(_speech.get_theme_font_size("normal_font_size")) \
+			+ _speech.get_theme_constant("line_separation")
+	# A little over, for emoji, which stand taller than letters.
+	_speech.custom_minimum_size.y = ceilf(line * speech_lines + line * 0.25)
+
+
+## Puts the bubble somewhere else, or back (parent: this node, index 1). She keeps speaking into it.
+func place_bubble(parent: Node, index: int) -> void:
+	if _bubble.get_parent() != parent:
+		_bubble.reparent(parent, false)
+		parent.move_child(_bubble, index)
 
 
 ## The square the picture fills, centred in its area, on screen.

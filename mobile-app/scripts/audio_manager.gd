@@ -14,10 +14,10 @@ const SOUNDS := {
 	"gameover": "res://assets/sounds/gameover.wav",
 }
 const MUSIC := {
-	"menu": "res://assets/sounds/bgm_menu.wav",
-	"arcade": "res://assets/sounds/bgm_arcade.wav",
-	"space": "res://assets/sounds/bgm_space.wav",
-	"arcade_space": "res://assets/sounds/bgm_arcade_space.wav",
+	"menu": "res://assets/sounds/bgm_menu.ogg",
+	"arcade": "res://assets/sounds/bgm_arcade.ogg",
+	"space": "res://assets/sounds/bgm_space.ogg",
+	"arcade_space": "res://assets/sounds/bgm_arcade_space.ogg",
 }
 ## The screens with another tune than the menu's.
 const SCREEN_MUSIC := {
@@ -100,11 +100,11 @@ func _apply_volumes() -> void:
 		player.volume_db = _music_db()
 
 
-## Loops the whole file, whatever its import settings say.
-func _looping(stream: AudioStreamWAV) -> AudioStreamWAV:
-	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-	stream.loop_begin = 0
-	stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
+## Loops the whole file, whatever its import settings say. The music is Ogg Vorbis: looping it
+## as WAV closed the app on Android.
+func _looping(stream: AudioStreamOggVorbis) -> AudioStreamOggVorbis:
+	stream.loop = true
+	stream.loop_offset = 0.0
 	return stream
 
 

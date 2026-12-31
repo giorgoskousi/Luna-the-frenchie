@@ -51,7 +51,8 @@ The app talks to `https://naughtyluna.com`. To use a local server, change `base_
 export templates and the Android SDK. Keep keystores out of git.
 
 The sound effects and music in `mobile-app/assets/sounds/` are generated, not downloaded. To change them, edit and run
-`python mobile-app/tools/make_sounds.py`.
+`python mobile-app/tools/make_sounds.py`. The effects are WAV; the music is Ogg Vorbis (needs soundfile, in
+`backend/requirements-dev.txt`), because looping WAV music closed the app on Android.
 
 ### App icon
 

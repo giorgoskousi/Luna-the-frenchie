@@ -12,6 +12,15 @@ const SESSION_PATH := "user://session.cfg"
 const TIMEOUT := 15.0
 const CHAT_TIMEOUT := 30.0  # the server itself waits up to 20 s for the AI
 const HISTORY_MAX := 6  # earlier messages the server accepts
+# What the screens read from a reply: a type, {key: shape} or [shape of each item].
+# JSON numbers are always floats.
+const TEXTS := {"el": TYPE_STRING, "en": TYPE_STRING}
+const WEATHER := {"city": TEXTS, "country": TEXTS, "description": TEXTS,
+		"temperature": TYPE_FLOAT, "condition": TYPE_STRING}
+const ANSWER := {"answer": TYPE_STRING}
+const USER := {"username": TYPE_STRING}
+const TOP := [{"name": TYPE_STRING, "score": TYPE_FLOAT}]
+const RANK := {"rank": TYPE_FLOAT}
 const SCORE_PATHS := {
 	"runner": "/api/scores",
 	"space": "/api/space-scores",
@@ -42,7 +51,8 @@ func is_logged_in() -> bool:
 
 ## data: {city: {el, en}, country: {el, en}, description: {el, en}, temperature, condition, is_day}
 func get_weather(city: String) -> Dictionary:
-	return await _send(HTTPClient.METHOD_GET, "/api/weather?city=" + city.strip_edges().uri_encode())
+	return await _send(HTTPClient.METHOD_GET, "/api/weather?city=" + city.strip_edges().uri_encode(),
+			null, TIMEOUT, WEATHER)
 
 
 ## question: 2-300 characters. data: {answer}
@@ -51,7 +61,7 @@ func ask_luna(question: String) -> Dictionary:
 	var chat := _chat
 	var asked := question.strip_edges()
 	var reply := await _send(HTTPClient.METHOD_POST, "/api/chat",
-			{"question": asked, "history": chat_history}, CHAT_TIMEOUT)
+			{"question": asked, "history": chat_history}, CHAT_TIMEOUT, ANSWER)
 	if reply.ok and chat == _chat:  # not if it was cleared while waiting
 		chat_history.append({"role": "user", "text": asked})
 		chat_history.append({"role": "assistant", "text": reply.data.answer})
@@ -68,7 +78,7 @@ func clear_chat() -> void:
 ## data: {username, is_admin}
 func login(user: String, password: String) -> Dictionary:
 	var reply := await _send(HTTPClient.METHOD_POST, "/api/auth/login",
-			{"username": user, "password": password})
+			{"username": user, "password": password}, TIMEOUT, USER)
 	if reply.ok:
 		username = reply.data.username
 		_store_session()
@@ -96,7 +106,7 @@ func logout() -> void:
 func get_top_scores(game: String) -> Dictionary:
 	if not SCORE_PATHS.has(game):
 		return _failure(0, "invalid")
-	return await _send(HTTPClient.METHOD_GET, SCORE_PATHS[game])
+	return await _send(HTTPClient.METHOD_GET, SCORE_PATHS[game], null, TIMEOUT, TOP)
 
 
 ## data: {id, rank, scores}. Guests must give a name (3-12 characters).
@@ -109,13 +119,13 @@ func submit_score(game: String, score: int, player: String = "") -> Dictionary:
 	var body: Dictionary = {"score": score}  # the server accepts integers only
 	if not player.strip_edges().is_empty():
 		body["name"] = player
-	return await _send(HTTPClient.METHOD_POST, SCORE_PATHS[game], body)
+	return await _send(HTTPClient.METHOD_POST, SCORE_PATHS[game], body, TIMEOUT, RANK)
 
 
 # ---------- HTTP ----------
 
 func _send(method: HTTPClient.Method, path: String, body: Variant = null,
-		timeout: float = TIMEOUT) -> Dictionary:
+		timeout: float = TIMEOUT, shape: Variant = null) -> Dictionary:
 	# One node per request, so that calls can run side by side.
 	var http := HTTPRequest.new()
 	http.timeout = timeout
@@ -161,6 +171,8 @@ func _send(method: HTTPClient.Method, path: String, body: Variant = null,
 	if status >= 200 and status < 300:
 		if data == null and text.strip_edges() != "null" and status != 204:
 			return _failure(status, "server_error")  # e.g. an HTML page instead of JSON
+		if shape != null and not _shaped(data, shape):
+			return _failure(status, "server_error")  # JSON, but not what the screen reads
 		return {"ok": true, "status": status, "data": data, "code": "", "retry_after": 0}
 
 	var code := "server_error"
@@ -169,6 +181,15 @@ func _send(method: HTTPClient.Method, path: String, body: Variant = null,
 	elif status == 422:
 		code = "invalid"
 	return _failure(status, code, retry_after)
+
+
+func _shaped(value: Variant, shape: Variant) -> bool:
+	if shape is Array:
+		return value is Array and value.all(func(item: Variant) -> bool: return _shaped(item, shape[0]))
+	if shape is Dictionary:
+		return value is Dictionary and shape.keys().all(
+				func(key: String) -> bool: return _shaped(value.get(key), shape[key]))
+	return typeof(value) == shape
 
 
 func _failure(status: int, code: String, retry_after: int = 0) -> Dictionary:

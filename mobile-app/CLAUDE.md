@@ -20,10 +20,13 @@ Godot 4.8 (GDScript), renderer Mobile, Android κινητά και tablets. Βά
   Στο chat, σε landscape, το συννεφάκι πάει δεξιά πάνω από την ερώτηση (`place_bubble`).
 - **Μικρή Luna:** `luna.tscn` με `sitting = true` (εικόνες `luna-sit-*`), όπως στο Ημερολόγιο.
 - **Ήχοι:** μόνο μέσω του Autoload `AudioManager` (`play("όνομα")`). Τα κουμπιά κάνουν κλικ μόνα τους· όποιο έχει
-  δικό του ήχο παίρνει `set_meta(AudioManager.SILENT, true)`. Τα `.wav` τα φτιάχνει το `tools/make_sounds.py`.
+  δικό του ήχο παίρνει `set_meta(AudioManager.SILENT, true)`. Τα εφέ (`.wav`) και η μουσική (`.ogg`) φτιάχνονται με το
+  `tools/make_sounds.py`. Η μουσική μένει Ogg με `loop`: με `.wav` loop η εφαρμογή έκλεινε στο Android.
 - **Μουσική:** ο `AudioManager` αλλάζει μόνος του κομμάτι ανά οθόνη (`SCREEN_MUSIC`)· σε Space Mode τα παιχνίδια
   παίζουν το διαστημικό, εκτός από τις εξαιρέσεις του `SPACE_MODE_MUSIC` (Frogger, Runner, Catch). Εντάσεις: `MUSIC_DB`, `SFX_DB` (η κανονική, στο 70% της μπάρας)· ο χρήστης τις
   αλλάζει (ως +5 dB στο 100%) από το ⚙️ (`scenes/sound_panel.tscn`). Νέα οθόνη χωρίς εγγραφή παίρνει τη μουσική του μενού.
+- **Απαντήσεις του server:** ό,τι διαβάζει μια οθόνη από το `reply.data` δηλώνεται ως σχήμα στο `api_client.gd`
+  (`WEATHER`, `TOP` κ.λπ.), ώστε μια απρόσμενη απάντηση να γίνεται `server_error`.
 - **Chat:** το `Api` κρατά τα τελευταία 6 μηνύματα και τα στέλνει ως `history`.
 - **Ειδοποιήσεις:** Autoload `Alarms` (όσο η εφαρμογή είναι ανοιχτή). Με κλειστή εφαρμογή, native
   ειδοποιήσεις Android (`addons/luna_android`).

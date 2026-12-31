@@ -1,4 +1,6 @@
-"""Makes the app's 8-bit sound effects and background music in assets/sounds/. Standard library only.
+"""Makes the app's 8-bit sound effects (WAV) and background music (Ogg Vorbis) in assets/sounds/.
+
+The music needs soundfile and numpy, in backend/requirements-dev.txt.
 
 Run from anywhere:  python mobile-app/tools/make_sounds.py
 """
@@ -194,6 +196,17 @@ SOUNDS.update({"bgm_menu": bgm_menu, "bgm_arcade": bgm_arcade,
                "bgm_arcade_space": bgm_arcade_space, "bgm_space": bgm_space})
 
 
+def write_ogg(name, samples):
+    """Music: Ogg Vorbis, which Godot loops safely on Android."""
+    import numpy
+    import soundfile
+
+    data = numpy.clip(numpy.array(samples, dtype="float32"), -1.0, 1.0)
+    with soundfile.SoundFile(OUT / f"{name}.ogg", "w", RATE, 1, format="OGG", subtype="VORBIS") as file:
+        for start in range(0, len(data), 4096):  # libsndfile can crash on one big Vorbis write
+            file.write(data[start:start + 4096])
+
+
 def write(name, samples):
     with wave.open(str(OUT / f"{name}.wav"), "wb") as file:
         file.setnchannels(1)
@@ -208,5 +221,6 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     for name, make in SOUNDS.items():
         samples = make()
-        write(name, samples)
-        print(f"{name}.wav  {len(samples) / RATE:.2f} s  peak {max(map(abs, samples)):.2f}")
+        kind = "ogg" if name.startswith("bgm_") else "wav"
+        (write_ogg if kind == "ogg" else write)(name, samples)
+        print(f"{name}.{kind}  {len(samples) / RATE:.2f} s  peak {max(map(abs, samples)):.2f}")

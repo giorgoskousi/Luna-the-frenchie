@@ -1,5 +1,8 @@
 -r requirements.txt
 # For mobile-app/tools/make_icons.py
 pillow==13.0.0
+# For mobile-app/tools/make_sounds.py (the Ogg music)
+numpy==2.6.0
+soundfile==0.14.0
 httpx2==2.18.2
 pytest==9.2.0

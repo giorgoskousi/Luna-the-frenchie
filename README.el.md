@@ -52,7 +52,8 @@
 Χρειάζονται τα export templates και το Android SDK. Τα keystores δεν μπαίνουν στο git.
 
 Τα ηχητικά εφέ και η μουσική στο `mobile-app/assets/sounds/` παράγονται από κώδικα, δεν κατεβαίνουν από κάπου. Για να τα
-αλλάξεις, επεξεργάσου και τρέξε το `python mobile-app/tools/make_sounds.py`.
+αλλάξεις, επεξεργάσου και τρέξε το `python mobile-app/tools/make_sounds.py`. Τα εφέ είναι WAV· η μουσική είναι Ogg Vorbis (θέλει soundfile, στο
+`backend/requirements-dev.txt`), γιατί με loop σε WAV η εφαρμογή έκλεινε στο Android.
 
 ### Εικονίδιο εφαρμογής
 

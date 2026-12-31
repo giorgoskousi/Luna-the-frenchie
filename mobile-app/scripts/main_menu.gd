@@ -89,6 +89,7 @@ func _ready() -> void:
 	get_tree().quit_on_go_back = true  # the other screens turn this off
 	_luna.say(_opening_line())
 	Api.check_session()
+	AudioManager.play_screen_music("main_menu")
 
 
 func _opening_line() -> Callable:

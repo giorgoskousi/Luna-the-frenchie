@@ -23,7 +23,8 @@ const SCREEN_MUSIC := {
 	"game_run_luna": "arcade", "game_frogger": "arcade", "game_catch": "arcade",
 	"game_space_invaders": "space",
 }
-const MUSIC_DB := -10.0  # under the sound effects, so that it does not tire
+const MUSIC_DB := -6.0
+const SFX_DB := -9.0  # so that no effect stands out over the music
 const SILENCE_DB := -50.0
 const FADE_SECONDS := 0.5
 ## Set this meta on a button that has a sound of its own, or none.
@@ -40,16 +41,19 @@ func _ready() -> void:
 	for sound: String in SOUNDS:
 		var player := AudioStreamPlayer.new()
 		player.stream = load(SOUNDS[sound])  # not preload: the first import comes later
+		player.volume_db = SFX_DB
 		add_child(player)
 		_players[sound] = player
 	for tune: String in MUSIC:
 		var player := AudioStreamPlayer.new()
-		player.stream = load(MUSIC[tune])  # loops, as its import settings say
+		player.stream = _looping(load(MUSIC[tune]))
 		player.volume_db = SILENCE_DB
 		add_child(player)
 		_music[tune] = player
 	get_tree().node_added.connect(_on_node_added)
 	LocalStore.music_changed.connect(func(_on: bool) -> void: _update_music())
+	# The first screen is already in the tree by now, and node_added will not report it.
+	_adopt(get_tree().root)
 	LocalStore.sound_changed.connect(_on_sound_changed)
 
 
@@ -59,6 +63,27 @@ func play(sound: String, restart: bool = true) -> void:
 	if player == null or not LocalStore.sound or (player.playing and not restart):
 		return
 	player.play()
+
+
+## Loops the whole file, whatever its import settings say.
+func _looping(stream: AudioStreamWAV) -> AudioStreamWAV:
+	stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	stream.loop_begin = 0
+	stream.loop_end = roundi(stream.get_length() * stream.mix_rate)
+	return stream
+
+
+func _adopt(node: Node) -> void:
+	for child in node.get_children():
+		if child != self:
+			_on_node_added(child)
+			_adopt(child)
+
+
+## Starts the tune of a screen, named like its scene file.
+func play_screen_music(screen: String) -> void:
+	_tune = music_for(screen)
+	_update_music.call_deferred()
 
 
 ## The tune of a screen, by the name of its scene file.
@@ -90,9 +115,8 @@ func _update_music() -> void:
 func _on_node_added(node: Node) -> void:
 	# A screen is a scene placed directly under the root.
 	if node.get_parent() == get_tree().root and node.scene_file_path.begins_with("res://scenes/"):
-		_tune = music_for(node.scene_file_path.get_file().get_basename())
-		_update_music.call_deferred()
-	if node is BaseButton:
+		play_screen_music(node.scene_file_path.get_file().get_basename())
+	if node is BaseButton and not node.pressed.is_connected(_click):
 		node.pressed.connect(_click.bind(node))
 
 

@@ -16,7 +16,7 @@ There is no website: the server answers only under `/api/`.
   online Top 10 and local records.
 - **Calendar and reminders:** kept on the phone. On Android they arrive as notifications, also with the app closed; a
   reminder can also be copied to the phone's own calendar. Luna's birthday, 14 August, is in everybody's.
-- **Home screen widgets (Android, 4×2):** "Luna & Time" shows a clock, the date and today's reminder or a cheerful
+- **Home screen widgets (Android, 5×2):** "Luna & Time" shows a clock, the date and today's reminder or a cheerful
   line. "Luna & Weather" shows the weather of the last city looked up in the app (Athens at first) and today's
   reminder. A tap opens the app.
 - **Food calculator:** daily calories, dry food and water, worked out on the phone.

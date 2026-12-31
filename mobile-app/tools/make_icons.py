@@ -1,4 +1,4 @@
-"""Makes the app icons from Luna's happy face.
+"""Makes the app icons from Luna's happy face, and the picture of the Android widgets.
 
 Run from the repository root: .venv\\Scripts\\python mobile-app\\tools\\make_icons.py
 
@@ -15,6 +15,11 @@ APP = Path(__file__).resolve().parent.parent
 SOURCE = APP / "assets" / "luna-sit-open.png"
 LAUNCHER = APP / "icons" / "launcher"
 RES = APP / "icons" / "res"
+# The standing Luna of the main menu, on the square the widgets show.
+WIDGET_SOURCE = APP / "assets" / "dog-open.png"
+WIDGET_PICTURE = APP / "addons" / "luna_android" / "android" / "res" / "drawable-nodpi" / "luna_widget_dog.png"
+WIDGET_SIDE = 320
+WIDGET_DOG_HEIGHT = 304
 
 # The middle of the head in the source picture, and the distance from there to the ear tips.
 FACE = (565, 375)
@@ -75,6 +80,16 @@ def silhouette(source: Image.Image, size: int, head: float) -> Image.Image:
     return luna(shape, size, head)
 
 
+def widget_picture() -> Image.Image:
+    source = Image.open(WIDGET_SOURCE).convert("RGBA")
+    dog = source.crop(source.getchannel("A").point(lambda alpha: 255 if alpha > 10 else 0).getbbox())
+    width = round(dog.width * WIDGET_DOG_HEIGHT / dog.height)
+    square = Image.new("RGBA", (WIDGET_SIDE, WIDGET_SIDE))
+    square.paste(dog.resize((width, WIDGET_DOG_HEIGHT), Image.LANCZOS),
+                 ((WIDGET_SIDE - width) // 2, (WIDGET_SIDE - WIDGET_DOG_HEIGHT) // 2))
+    return square
+
+
 def save(image: Image.Image, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     image.save(path, optimize=True)
@@ -91,6 +106,7 @@ def main() -> None:
     }
     layers["ic_launcher_monochrome"] = silhouette(source, 432, ADAPTIVE)
 
+    save(widget_picture(), WIDGET_PICTURE)
     save(plain.resize((512, 512), Image.LANCZOS), APP / "icon.png")
     save(plain.resize((192, 192), Image.LANCZOS), LAUNCHER / "main_192.png")
     for name, image in layers.items():

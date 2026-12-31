@@ -28,7 +28,8 @@ There is no website: the server answers only under `/api/`.
   alarm is heard even when sounds are off.
 - **Chiptune music** in three loops: a gentle one for the menu, the tools and Luna Memory, a lively one for the action
   games and a floating one for the invaders (and for every game in Space mode). It has its own 🎵 / 🔇 button.
-- **Greek and English**, **Retro / Space** themes, portrait and landscape.
+- **Greek and English**, **Retro / Space** themes, portrait and landscape. One button on the home screen switches
+  the language (🌐 GR / EN) and one the theme (☀️ Retro / 🚀 Space); each shows what is on.
 
 Settings, records, the dog and the calendar work offline and stay on the phone (`user://save_data.json`).
 Weather, chat, login and the online Top 10 need the server.

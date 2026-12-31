@@ -44,33 +44,17 @@ unique_name_in_owner = true
 layout_mode = 2
 alignment = 1
 
-[node name="GreekButton" type="Button" parent="SafeArea/Root/TopBar"]
+[node name="LanguageButton" type="Button" parent="SafeArea/Root/TopBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
+custom_minimum_size = Vector2(92, 56)
 layout_mode = 2
-toggle_mode = true
-text = "GR"
+text = "🌐 GR"
 
-[node name="EnglishButton" type="Button" parent="SafeArea/Root/TopBar"]
+[node name="ThemeButton" type="Button" parent="SafeArea/Root/TopBar"]
 unique_name_in_owner = true
-custom_minimum_size = Vector2(56, 56)
+custom_minimum_size = Vector2(112, 56)
 layout_mode = 2
-toggle_mode = true
-text = "EN"
-
-[node name="RetroButton" type="Button" parent="SafeArea/Root/TopBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 56)
-layout_mode = 2
-toggle_mode = true
-text = "👾 Retro"
-
-[node name="SpaceButton" type="Button" parent="SafeArea/Root/TopBar"]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(104, 56)
-layout_mode = 2
-toggle_mode = true
-text = "🚀 Space"
+text = "☀️ Retro"
 
 [node name="SoundButton" type="Button" parent="SafeArea/Root/TopBar"]
 unique_name_in_owner = true

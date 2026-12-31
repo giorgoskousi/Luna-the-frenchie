@@ -49,10 +49,8 @@ const PET_LINES := [
 @onready var _sky: Control = %Sky
 @onready var _safe_area: MarginContainer = %SafeArea
 @onready var _body: GridContainer = %Body
-@onready var _greek: Button = %GreekButton
-@onready var _english: Button = %EnglishButton
-@onready var _retro: Button = %RetroButton
-@onready var _space: Button = %SpaceButton
+@onready var _language: Button = %LanguageButton
+@onready var _theme_switch: Button = %ThemeButton
 @onready var _account: Button = %AccountButton
 @onready var _sound: Button = %SoundButton
 @onready var _music: Button = %MusicButton
@@ -67,10 +65,8 @@ var _last_pet := -1
 
 
 func _ready() -> void:
-	_greek.pressed.connect(_set_language.bind("el"))
-	_english.pressed.connect(_set_language.bind("en"))
-	_retro.pressed.connect(_set_theme.bind("retro"))
-	_space.pressed.connect(_set_theme.bind("space"))
+	_language.pressed.connect(_toggle_language)
+	_theme_switch.pressed.connect(_toggle_theme)
 	_account.pressed.connect(_account_panel.open)
 	_sound.pressed.connect(_toggle_sound)
 	_show_sound()
@@ -127,14 +123,13 @@ func _on_petted() -> void:
 
 # ---------- Settings & layout ----------
 
-func _set_language(language: String) -> void:
-	LocalStore.language = language
-	_apply_texts()  # keeps the toggle pressed when the same language is tapped again
+# Each switch shows what is on now; LocalStore saves it and signals the change.
+func _toggle_language() -> void:
+	LocalStore.language = "en" if LocalStore.language == "el" else "el"
 
 
-func _set_theme(theme_name: String) -> void:
-	LocalStore.theme = theme_name
-	_apply_theme()
+func _toggle_theme() -> void:
+	LocalStore.theme = "space" if LocalStore.theme == "retro" else "retro"
 
 
 func _toggle_sound() -> void:
@@ -173,14 +168,12 @@ func _apply_texts() -> void:
 	for key: String in _buttons:
 		_buttons[key].text = UI.pick(BUTTON_TEXTS[key])
 	_account.text = "👤 " + Api.username if Api.is_logged_in() else UI.pick(BUTTON_TEXTS["login"])
-	_greek.button_pressed = LocalStore.language == "el"
-	_english.button_pressed = LocalStore.language == "en"
+	_language.text = "🌐 EN" if LocalStore.language == "en" else "🌐 GR"
 
 
 func _apply_theme() -> void:
 	theme = UI.build_theme()
-	_retro.button_pressed = LocalStore.theme == "retro"
-	_space.button_pressed = LocalStore.theme == "space"
+	_theme_switch.text = "🚀 Space" if LocalStore.theme == "space" else "☀️ Retro"
 	_luna.refresh()
 
 

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="luna_widget_clock_name">Luna &amp; Ώρα</string>
+    <string name="luna_widget_clock_description">Ρολόι, ημερομηνία και η σημερινή υπενθύμιση με τη Luna</string>
+    <string name="luna_widget_weather_name">Luna &amp; Καιρός</string>
+    <string name="luna_widget_weather_description">Ο καιρός και η σημερινή υπενθύμιση με τη Luna</string>
+</resources>

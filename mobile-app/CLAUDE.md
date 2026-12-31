@@ -18,8 +18,11 @@ Godot 4.8 (GDScript), renderer Mobile, Android κινητά και tablets. Βά
 - **Φόντο:** κάθε οθόνη έχει κόμβο `Sky` (`scripts/sky.gd`): ρετρό ουρανός/γρασίδι ή αστέρια με έδαφος Σελήνης.
 - **Μικρή Luna:** `luna.tscn` με `sitting = true` (εικόνες `luna-sit-*`), όπως στο Ημερολόγιο.
 - **Chat:** το `Api` κρατά τα τελευταία 6 μηνύματα και τα στέλνει ως `history`.
-- **Ειδοποιήσεις:** Autoload `Alarms` (όσο η εφαρμογή είναι ανοιχτή). Με κλειστή εφαρμογή,
-  μέσω του ημερολογίου του Android (`calendar.gd`).
+- **Ειδοποιήσεις:** Autoload `Alarms` (όσο η εφαρμογή είναι ανοιχτή). Με κλειστή εφαρμογή, native
+  ειδοποιήσεις Android (`addons/luna_android`).
+- **Widgets:** Kotlin στο `addons/luna_android/android/`, που το export plugin αντιγράφει στο build. Διαβάζουν το
+  `save_data.json`· αν αλλάξει η μορφή του, ενημέρωσε το `LunaData.kt`. Το Autoload `AndroidBridge` τα ανανεώνει.
+  Τον φάκελο `android/` μην τον αλλάζεις με το χέρι.
 - **Παιχνίδια:** `scenes/game_<όνομα>.tscn` (`game_run_luna`, `game_frogger`, `game_space_invaders`, `game_catch`,
   `game_memory`). Τα τρία πρώτα κρατούν τους κανόνες και τους πόντους του παλιού site,
   ώστε το Top 10 να μένει συγκρίσιμο. Ο server δέχεται σκορ ως 50000.

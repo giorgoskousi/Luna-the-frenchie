@@ -34,7 +34,7 @@ func _ready() -> void:
 	%TimeLabel.text = UI.pick(["Ώρα", "Time"])
 	%ListLabel.text = UI.pick(["Οι υπενθυμίσεις μου", "My reminders"])
 	_yearly.text = UI.pick(["Κάθε χρόνο", "Every year"])
-	_phone.text = UI.pick(["⏰ Χτύπα και με κλειστή εφαρμογή", "⏰ Ring with the app closed too"])
+	_phone.text = UI.pick(["📲 Και στο ημερολόγιο του κινητού", "📲 Also in the phone's calendar"])
 	_phone.visible = OS.get_name() == "Android"
 	_save.text = UI.pick(["➕ Αποθήκευση", "➕ Save"])
 	_fill_options()

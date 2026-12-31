@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="luna_widget_clock_name">Luna &amp; Time</string>
+    <string name="luna_widget_clock_description">Clock, date and today\'s reminder with Luna</string>
+    <string name="luna_widget_weather_name">Luna &amp; Weather</string>
+    <string name="luna_widget_weather_description">The weather and today\'s reminder with Luna</string>
+</resources>

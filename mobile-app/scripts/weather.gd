@@ -60,6 +60,8 @@ func _load(city: String) -> void:
 	if not reply.ok:
 		_result.text = UI.pick(ERRORS.get(reply.code, OFFLINE))
 		return
+	LocalStore.data.settings["weather_city"] = city.strip_edges()
+	LocalStore.save()
 	var data: Dictionary = reply.data
 	var language := LocalStore.language
 	_result.text = "%s %s, %s\n%d°C · %s\n\n%s" % [

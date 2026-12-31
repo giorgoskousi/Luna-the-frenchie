@@ -21,6 +21,7 @@ LocalStore="*res://scripts/local_store.gd"
 Api="*res://scripts/api_client.gd"
 UI="*res://scripts/ui.gd"
 Alarms="*res://scripts/alarms.gd"
+AndroidBridge="*res://scripts/android_bridge.gd"
 
 [display]
 
@@ -29,6 +30,10 @@ window/size/viewport_height=960
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=6
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/luna_android/plugin.cfg")
 
 [gui]
 
@@ -46,4 +51,5 @@ joypads/ignore_joypad_on_unfocused_application=true
 
 rendering_device/driver.windows="d3d12"
 renderer/rendering_method="mobile"
+textures/vram_compression/import_etc2_astc=true
 lights_and_shadows/multi_bounce_occlusion/enabled=true

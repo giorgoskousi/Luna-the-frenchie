@@ -193,7 +193,6 @@ unique_name_in_owner = true
 visible = false
 custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
-button_pressed = true
 autowrap_mode = 3
 
 [node name="SaveButton" type="Button" parent="SafeArea/Root/Scroll/Columns/FormScroll/Form"]

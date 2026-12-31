@@ -1,6 +1,6 @@
 extends CanvasLayer
 ## Autoload "Alarms": rings when a reminder's time comes while the app is open.
-## With the app closed nothing runs; the calendar screen can hand a reminder to Android for that.
+## With the app closed, Android notifications take over (addons/luna_android).
 
 const CHECK_SECONDS := 10.0
 

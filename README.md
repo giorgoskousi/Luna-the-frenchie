@@ -14,8 +14,11 @@ There is no website: the server answers only under `/api/`.
 - **Home:** Luna greets you in a speech bubble, gives a short tour and leads to the five sections.
 - **Games:** "Run, Luna!", "Luna Frogger", "Space Luna: Invaders", "Luna Catch!" and "Luna Memory", each with an
   online Top 10 and local records.
-- **Calendar and reminders:** kept on the phone. They ring while the app is open; a reminder can also be handed to
-  Android's own calendar. Luna's birthday, 14 August, is in everybody's.
+- **Calendar and reminders:** kept on the phone. On Android they arrive as notifications, also with the app closed; a
+  reminder can also be copied to the phone's own calendar. Luna's birthday, 14 August, is in everybody's.
+- **Home screen widgets (Android, 4×2):** "Luna & Time" shows a clock, the date and today's reminder or a cheerful
+  line. "Luna & Weather" shows the weather of the last city looked up in the app (Athens at first) and today's
+  reminder. A tap opens the app.
 - **Food calculator:** daily calories, dry food and water, worked out on the phone.
 - **Weather** and **"Ask Luna (AI)":** through the API.
 - **Log in:** for accounts that already exist. The app has no sign-up or account deletion screen yet; the API
@@ -33,7 +36,22 @@ Weather, chat, login and the online Top 10 need the server.
 
 The app talks to `https://naughtyluna.com`. To use a local server, change `base_url` in
 `mobile-app/scripts/api_client.gd` (only for testing). To build for Android, add an Android export preset in Godot
-(Project → Export); it needs the export templates and the Android SDK. Keep keystores out of git.
+(Project → Export) with **Use Gradle Build** turned on, after Project → Install Android Build Template. It needs the
+export templates and the Android SDK. Keep keystores out of git.
+
+### Widgets and notifications
+
+They are native Kotlin in `mobile-app/addons/luna_android/`. Its export plugin copies the code into the build and
+declares the receivers, permissions and the WorkManager library, so nothing under `mobile-app/android/` (generated,
+not in git) is edited by hand. Without **Use Gradle Build** the APK has neither.
+
+- To add a widget, long-press the home screen → Widgets → the app.
+- The weather updates about every half hour; Android may delay it to save battery. After 3 hours without an answer
+  the widget stops showing the old weather.
+- The date on the clock widget follows the phone's language; the other texts follow the app's.
+- On Android 13 or later the app asks for permission to notify when there is a reminder.
+- The `USE_EXACT_ALARM` permission makes reminders punctual. Google Play allows it only for alarm and calendar apps;
+  remove it in `export_plugin.gd` if a store review objects (reminders may then be some minutes late).
 
 ## Running the server
 
@@ -118,6 +136,7 @@ mobile-app/
   scenes/             One scene per screen and game
   scripts/            GDScript; api_client.gd is the only one that talks to the server
   assets/             Luna's pictures
+  addons/luna_android/  Android widgets and notifications (Kotlin) and their export plugin
   CLAUDE.md           Rules for the AI assistant in the app
 CLAUDE.md             Standing rules for the AI assistant
 ```

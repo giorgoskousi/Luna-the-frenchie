@@ -5,7 +5,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import account, admin, analytics, auth, calculator, chat, frogger_scores, notifications, reminders, scores, space_scores, weather
+from . import account, admin, analytics, auth, calculator, catch_scores, chat, frogger_scores, memory_scores, notifications, reminders, scores, space_scores, weather
 from .cors import add_cors
 from .database import Base, SessionLocal, engine
 from .drop_bookings import drop_bookings
@@ -56,6 +56,8 @@ app.include_router(chat.router)
 app.include_router(calculator.router)
 app.include_router(space_scores.router)
 app.include_router(frogger_scores.router)
+app.include_router(catch_scores.router)
+app.include_router(memory_scores.router)
 app.include_router(account.router)
 
 # Keep this mount last: "/" matches every path, so API routes must be declared above it.

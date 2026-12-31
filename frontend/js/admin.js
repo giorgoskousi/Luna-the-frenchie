@@ -11,6 +11,8 @@ const message = byId("admin-message");
 let scores = [];
 let spaceScores = [];
 let froggerScores = [];
+let catchScores = [];
+let memoryScores = [];
 let failed = false;
 
 function row(cells, onDelete) {
@@ -45,13 +47,23 @@ function render() {
   byId("admin-frogger-scores").replaceChildren(
     ...froggerScores.map((s, index) => row([index + 1, s.name, s.score], () => remove("frogger-scores", s.id))),
   );
+  byId("catch-scores-empty").hidden = catchScores.length > 0;
+  byId("admin-catch-scores").replaceChildren(
+    ...catchScores.map((s, index) => row([index + 1, s.name, s.score], () => remove("catch-scores", s.id))),
+  );
+  byId("memory-scores-empty").hidden = memoryScores.length > 0;
+  byId("admin-memory-scores").replaceChildren(
+    ...memoryScores.map((s, index) => row([index + 1, s.name, s.score], () => remove("memory-scores", s.id))),
+  );
 }
 
 async function load() {
-  [scores, spaceScores, froggerScores] = await Promise.all([
+  [scores, spaceScores, froggerScores, catchScores, memoryScores] = await Promise.all([
     api("/api/scores"),
     api("/api/space-scores"),
     api("/api/frogger-scores"),
+    api("/api/catch-scores"),
+    api("/api/memory-scores"),
   ]);
   render();
 }

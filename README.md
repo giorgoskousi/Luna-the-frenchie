@@ -148,6 +148,8 @@ backend/
   scores.py           Leaderboard router and validation
   space_scores.py     Space Invaders leaderboard router and table
   frogger_scores.py   Luna Frogger leaderboard router and table
+  catch_scores.py     Luna Catch leaderboard router and table
+  memory_scores.py    Luna Memory leaderboard router and table
   users.py            Users table, password hashing, JWT
   auth.py             Sign up / log in router
   reminders.py        Reminders: table, rules, API, .ics file
@@ -309,6 +311,10 @@ notifications on that device.
 | `DELETE` | `/api/admin/space-scores/{id}` | admin | Delete a Space Invaders score |
 | `GET`, `POST` | `/api/frogger-scores` | anyone | Like `/api/scores`, for Luna Frogger |
 | `DELETE` | `/api/admin/frogger-scores/{id}` | admin | Delete a Luna Frogger score |
+| `GET`, `POST` | `/api/catch-scores` | anyone | Like `/api/scores`, for Luna Catch |
+| `DELETE` | `/api/admin/catch-scores/{id}` | admin | Delete a Luna Catch score |
+| `GET`, `POST` | `/api/memory-scores` | anyone | Like `/api/scores`, for Luna Memory |
+| `DELETE` | `/api/admin/memory-scores/{id}` | admin | Delete a Luna Memory score |
 | `DELETE` | `/api/admin/scores/{id}` | admin | Delete a score |
 | `GET` | `/api/admin/stats` | admin | Totals, most popular category, highest score |
 

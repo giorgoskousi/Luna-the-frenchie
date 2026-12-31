@@ -153,6 +153,8 @@ backend/
   scores.py           Router του leaderboard και έλεγχοι
   space_scores.py     Router και πίνακας του leaderboard του Space Invaders
   frogger_scores.py   Router και πίνακας του leaderboard του Luna Frogger
+  catch_scores.py     Router και πίνακας του leaderboard του Luna Catch
+  memory_scores.py    Router και πίνακας του leaderboard του Luna Memory
   users.py            Πίνακας χρηστών, hashing, JWT
   auth.py             Router εγγραφής / σύνδεσης
   reminders.py        Υπενθυμίσεις: πίνακας, κανόνες, API, αρχείο .ics
@@ -314,6 +316,10 @@ CLAUDE.md             Μόνιμοι κανόνες για τον AI βοηθό
 | `DELETE` | `/api/admin/space-scores/{id}` | admin | Διαγραφή σκορ του Space Invaders |
 | `GET`, `POST` | `/api/frogger-scores` | όλοι | Όπως το `/api/scores`, για το Luna Frogger |
 | `DELETE` | `/api/admin/frogger-scores/{id}` | admin | Διαγραφή σκορ του Luna Frogger |
+| `GET`, `POST` | `/api/catch-scores` | όλοι | Όπως το `/api/scores`, για το Luna Catch |
+| `DELETE` | `/api/admin/catch-scores/{id}` | admin | Διαγραφή σκορ του Luna Catch |
+| `GET`, `POST` | `/api/memory-scores` | όλοι | Όπως το `/api/scores`, για το Luna Memory |
+| `DELETE` | `/api/admin/memory-scores/{id}` | admin | Διαγραφή σκορ του Luna Memory |
 | `DELETE` | `/api/admin/scores/{id}` | admin | Διαγραφή σκορ |
 | `GET` | `/api/admin/stats` | admin | Σύνολα, δημοφιλέστερη κατηγορία, υψηλότερο σκορ |
 

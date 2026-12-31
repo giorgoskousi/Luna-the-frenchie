@@ -6,7 +6,9 @@ from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy import func, select
 
+from .catch_scores import CatchScore
 from .frogger_scores import FroggerScore
+from .memory_scores import MemoryScore
 from .models import Score
 from .notifications import PushSubscription
 from .reminders import Category, Reminder
@@ -24,7 +26,7 @@ class PopularCategory(BaseModel):
 class TopScore(BaseModel):
     score: int
     name: str
-    game: Literal["run", "space", "frogger"]
+    game: Literal["run", "space", "frogger", "catch", "memory"]
 
 
 class Stats(BaseModel):
@@ -47,7 +49,8 @@ def stats(db: Db):
     ).first()
 
     best = None
-    for game, table in (("run", Score), ("space", SpaceScore), ("frogger", FroggerScore)):
+    for game, table in (("run", Score), ("space", SpaceScore), ("frogger", FroggerScore),
+                        ("catch", CatchScore), ("memory", MemoryScore)):
         row = db.scalar(select(table).order_by(table.score.desc(), table.id).limit(1))
         if row and (best is None or row.score > best["score"]):
             best = {"score": row.score, "name": row.name, "game": game}

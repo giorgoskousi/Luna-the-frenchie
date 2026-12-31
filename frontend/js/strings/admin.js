@@ -7,6 +7,8 @@ addStrings({
   "admin.scores": ["Σκορ στο Top 10", "Top 10 scores"],
   "admin.spaceScores": ["Σκορ στο Top 10 του Space Invaders", "Space Invaders Top 10 scores"],
   "admin.froggerScores": ["Σκορ στο Top 10 του Luna Frogger", "Luna Frogger Top 10 scores"],
+  "admin.catchScores": ["Σκορ στο Top 10 του Luna Catch", "Luna Catch Top 10 scores"],
+  "admin.memoryScores": ["Σκορ στο Top 10 του Luna Memory", "Luna Memory Top 10 scores"],
   "admin.rank": ["Θέση", "Rank"],
   "admin.name": ["Όνομα", "Name"],
   "admin.score": ["Σκορ", "Score"],

@@ -2,7 +2,9 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 
+from .catch_scores import CatchScore
 from .frogger_scores import FroggerScore
+from .memory_scores import MemoryScore
 from .models import Score
 from .space_scores import SpaceScore
 from .users import Db, require_admin
@@ -32,3 +34,11 @@ def delete_space_score(score_id: int, db: Db):
 @router.delete("/frogger-scores/{score_id}", status_code=204)
 def delete_frogger_score(score_id: int, db: Db):
     delete_row(db, FroggerScore, score_id)
+
+@router.delete("/catch-scores/{score_id}", status_code=204)
+def delete_catch_score(score_id: int, db: Db):
+    delete_row(db, CatchScore, score_id)
+
+@router.delete("/memory-scores/{score_id}", status_code=204)
+def delete_memory_score(score_id: int, db: Db):
+    delete_row(db, MemoryScore, score_id)

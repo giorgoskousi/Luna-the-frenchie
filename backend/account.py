@@ -5,8 +5,10 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 
 from .calculator import DogProfile
+from .catch_scores import CatchScore
 from .chat import forget_user as forget_chat
 from .frogger_scores import FroggerScore
+from .memory_scores import MemoryScore
 from .models import Score
 from .notifications import forget_notifications
 from .reminders import Reminder
@@ -32,7 +34,7 @@ def delete_account(data: Confirmation, user: CurrentUser, db: Db, response: Resp
     forget_notifications(db, user.id)
     db.execute(delete(DogProfile).where(DogProfile.user_id == user.id))
     # Leaderboards hold only the name. Compared here: SQLite cannot lower-case Greek.
-    for table in (Score, SpaceScore, FroggerScore):
+    for table in (Score, SpaceScore, FroggerScore, CatchScore, MemoryScore):
         for row in db.scalars(select(table)):
             if row.name.casefold() == user.username_key:
                 db.delete(row)

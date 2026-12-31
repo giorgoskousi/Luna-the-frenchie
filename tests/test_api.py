@@ -1,3 +1,5 @@
+import pytest
+
 from backend import chat, users, weather
 from backend.database import SessionLocal
 
@@ -130,6 +132,22 @@ def test_frogger_has_its_own_top_10(user):
     assert user.get("/api/frogger-scores").json() == []
 
 
+@pytest.mark.parametrize("game", ["catch", "memory"])
+def test_the_new_games_have_their_own_top_10(user, game):
+    saved = user.post(f"/api/{game}-scores", json={"score": 190})
+    assert (saved.status_code, saved.json()["rank"]) == (201, 1)
+    assert [s["name"] for s in user.get(f"/api/{game}-scores").json()] == ["Maria"]
+    for other in ("scores", "space-scores", "frogger-scores"):
+        assert user.get(f"/api/{other}").json() == []
+
+    url = f"/api/admin/{game}-scores/{saved.json()['id']}"
+    assert user.delete(url).status_code == 403
+    user.post("/api/auth/login", json={"username": "admin", "password": "test-admin-password"})
+    assert user.get("/api/admin/stats").json()["top_score"]["game"] == game
+    assert user.delete(url).status_code == 204
+    assert user.get(f"/api/{game}-scores").json() == []
+
+
 def test_no_administrator_without_a_password(client, monkeypatch):
     with SessionLocal() as db:
         db.query(users.User).delete()
@@ -165,7 +183,7 @@ def test_deleting_an_account_erases_its_data(user):
     user.put("/api/reminders/email", json={"email": "maria@example.com"})
     dog = {"name": "Rex", "weight": 10, "age": "adult", "activity": "normal"}
     user.put("/api/calculator/profile", json=dog)
-    for board in ("scores", "space-scores", "frogger-scores"):
+    for board in ("scores", "space-scores", "frogger-scores", "catch-scores", "memory-scores"):
         user.post(f"/api/{board}", json={"score": 100})
     old_session = user.cookies.get("session")
 
@@ -173,7 +191,7 @@ def test_deleting_an_account_erases_its_data(user):
     assert wrong.status_code == 403
     assert user.post("/api/account/delete", json={"password": "password123"}).status_code == 204
     assert user.get("/api/auth/me").json() is None
-    for board in ("scores", "space-scores", "frogger-scores"):
+    for board in ("scores", "space-scores", "frogger-scores", "catch-scores", "memory-scores"):
         assert user.get(f"/api/{board}").json() == []
 
     # The freed name and id go to someone new, whom the old session must not reach.
